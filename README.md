@@ -10,7 +10,7 @@ The soundtrack in `assets/audio/angel.mp3` matches the supplied MP3. It starts a
 
 ## Code Sakura
 
-Project 02 in the same hub is `code-sakura.html`, an interactive cherry-blossom tree that grows through its skeleton, wood, blossoms, and falling-petal stages. It includes the supplied reel soundtrack, live branch and blossom counts, timeline scrubbing, camera presets, auto orbit, replay, pause, and full-screen controls. **All Projects** returns to the hub.
+Project 02 in the same hub is `code-sakura.html`, an explorable twilight sakura grove. The animated cherry-blossom tree is surrounded by a moonlit gradient sky, stars, rolling meadow, thousands of grass blades, eight smaller blossom trees, a stream, fireflies, and falling petals. Drag to orbit, right-drag to pan, and scroll or pinch to zoom across the wide landscape. It also includes the supplied reel soundtrack, live branch and blossom counts, timeline scrubbing, tree/canopy/forest camera presets, auto orbit, replay, pause, and full-screen controls. **All Projects** returns to the hub.
 
 The Flower project lets visitors choose either the original 90-second Angel section or the 16-second supplied reel soundtrack from its music selector.
 

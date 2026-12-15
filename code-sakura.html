@@ -49,17 +49,17 @@
 <section class="studio-panel" aria-label="Animation controls">
   <div class="panel-top"><span id="stage-name" class="stage-name">Skeleton</span><span id="clock" class="clock">00:00 / 00:16</span></div>
   <input id="scrub" class="scrub" type="range" min="0" max="16" step="0.05" value="0" aria-label="Animation timeline">
-  <div class="stats" aria-live="polite"><span><b id="branch-count">0</b> branches</span><span><b id="blossom-count">0</b> blossoms</span><span><b>1,400</b> falling petals</span></div>
+  <div class="stats" aria-live="polite"><span><b id="branch-count">0</b> branches</span><span><b id="blossom-count">0</b> blossoms</span><span><b>1,400</b> falling petals</span><span><b>Open forest</b> 360°</span></div>
   <div class="panel-controls">
     <button id="play-toggle" type="button">Pause</button><button id="replay" type="button">Replay</button>
     <button id="orbit-toggle" type="button" aria-pressed="false">Auto orbit: Off</button>
-    <button id="tree-view" type="button">Tree view</button><button id="canopy-view" type="button">Canopy view</button>
+    <button id="tree-view" type="button">Tree view</button><button id="canopy-view" type="button">Canopy view</button><button id="forest-view" type="button">Forest view</button>
     <button id="home-view" type="button">Reset view</button><button id="full-screen" type="button">Full screen</button>
     <button id="music-toggle" type="button" aria-pressed="false">Play music</button><span id="music-state" class="music-state">Sound off</span>
   </div>
 </section>
 <audio id="sakura-audio" src="assets/audio/sakura-theme.m4a" preload="none" loop></audio>
-<div id="hint">drag to rotate · pinch or scroll to zoom · use the controls to explore</div>
+<div id="hint">drag to orbit · right-drag to pan · pinch or scroll to zoom · explore the forest</div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -83,8 +83,8 @@ const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(W, H);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
-scene.fog = new THREE.Fog(0x000000, 18, 40);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x101b2b);
+scene.fog = new THREE.Fog(0x182a2b, 34, 118);
 const cam = new THREE.PerspectiveCamera(42, W / H, 0.05, 200);
 const hemi = new THREE.HemisphereLight(0xffe6f0, 0x1a1210, 0); scene.add(hemi);
 const key = new THREE.DirectionalLight(0xfff0e6, 0); key.position.set(6, 10, 5); scene.add(key);
@@ -243,6 +243,49 @@ const NDU = 500; { const g = new THREE.BufferGeometry(), p = new Float32Array(ND
   g.setAttribute('position', new THREE.BufferAttribute(p, 3));
   var dust = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffd6e6, size: .035, transparent: true, opacity: .0, depthWrite: false })); scene.add(dust); }
 
+// --------------------------------------------------------- sakura forest --
+// A twilight sky and open meadow surround the original animated sakura tree.
+const ENV = rng(90210);
+const sky = new THREE.Mesh(new THREE.SphereGeometry(180,40,28),new THREE.ShaderMaterial({
+  side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false,
+  vertexShader:'varying float vSky; void main(){vSky=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying float vSky; void main(){float h=smoothstep(-.28,.82,vSky);vec3 low=vec3(.11,.18,.22);vec3 horizon=vec3(.30,.27,.39);vec3 upper=vec3(.025,.055,.13);vec3 c=mix(low,horizon,smoothstep(-.45,.05,vSky));c=mix(c,upper,h);gl_FragColor=vec4(c,1.);}'
+})); sky.renderOrder=-10; scene.add(sky);
+const moon = new THREE.Mesh(new THREE.SphereGeometry(.82,24,16),new THREE.MeshBasicMaterial({color:0xffe8d9}));
+moon.position.set(-16,22,-45); scene.add(moon);
+const moonGlow = new THREE.PointLight(0xffbfd4,36,90,2); moonGlow.position.copy(moon.position); scene.add(moonGlow);
+const starPos=[];
+for(let i=0;i<850;i++){const y=.08+ENV()*.9,a=ENV()*Math.PI*2,r=155,q=Math.sqrt(1-y*y);starPos.push(Math.cos(a)*q*r,y*r,Math.sin(a)*q*r);}
+const starGeo=new THREE.BufferGeometry(); starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));
+scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffe6f2,size:.32,transparent:true,opacity:.72,depthWrite:false,sizeAttenuation:true})));
+function meadowHeight(x,z){return .06*Math.sin(x*.19)+.08*Math.cos(z*.17)+.04*Math.sin((x+z)*.27);}
+const meadowGeo=new THREE.PlaneGeometry(220,220,100,100); meadowGeo.rotateX(-Math.PI/2);
+const meadowPos=meadowGeo.attributes.position;
+for(let i=0;i<meadowPos.count;i++) meadowPos.setY(i,meadowHeight(meadowPos.getX(i),meadowPos.getZ(i))-.12);
+meadowGeo.computeVertexNormals();
+scene.add(new THREE.Mesh(meadowGeo,new THREE.MeshStandardMaterial({color:0x35583d,roughness:1,metalness:0})));
+const grassGeo=new THREE.ConeGeometry(.035,.42,3,1), grassMat=new THREE.MeshStandardMaterial({color:0x7aa85d,roughness:.95,vertexColors:true,side:THREE.DoubleSide});
+const grassCount=3000,grass=new THREE.InstancedMesh(grassGeo,grassMat,grassCount),grassDummy=new THREE.Object3D();
+for(let i=0;i<grassCount;i++){let x,z;do{x=(ENV()-.5)*64;z=(ENV()-.5)*64;}while(x*x+z*z<10.24);const h=.62+ENV()*.85;
+  grassDummy.position.set(x,meadowHeight(x,z)+h*.25-.08,z);grassDummy.scale.set(.7+ENV()*.6,h,.7+ENV()*.6);grassDummy.rotation.set((ENV()-.5)*.22,ENV()*6.28,(ENV()-.5)*.22);grassDummy.updateMatrix();grass.setMatrixAt(i,grassDummy.matrix);
+  grass.setColorAt(i,new THREE.Color().setHSL(.24+ENV()*.09,.34+ENV()*.28,.27+ENV()*.22));}
+scene.add(grass);
+const grove=new THREE.Group();scene.add(grove);
+const groveTrunkMat=new THREE.MeshStandardMaterial({color:0x473329,roughness:.95}),groveBloomMat=new THREE.MeshStandardMaterial({color:0xed8db5,roughness:.8,emissive:0x351122,emissiveIntensity:.18});
+const trunkGeo=new THREE.CylinderGeometry(.11,.2,3.4,7),crownGeo=new THREE.SphereGeometry(1,10,8);
+const groveTrees=[[-12,-9,1.1],[11,-13,.95],[-18,3,.8],[17,8,.9],[-9,16,.75],[8,19,.72],[-22,-14,.62],[23,-20,.66]];
+for(const [x,z,s] of groveTrees){const group=new THREE.Group();group.position.set(x,meadowHeight(x,z)-.1,z);group.scale.setScalar(s);grove.add(group);
+  const trunk=new THREE.Mesh(trunkGeo,groveTrunkMat);trunk.position.y=1.7;group.add(trunk);
+  for(let k=0;k<5;k++){const crown=new THREE.Mesh(crownGeo,groveBloomMat);crown.position.set((ENV()-.5)*2,3.25+(ENV()-.5)*1.25,(ENV()-.5)*2);crown.scale.set(.95+ENV()*.6,.72+ENV()*.45,.9+ENV()*.5);group.add(crown);}}
+const streamPts=[V(-28,-.01,-16),V(-19,.05,-13),V(-9,-.03,-17),V(1,.03,-14),V(11,-.02,-18),V(22,.04,-15),V(31,-.01,-19)];
+scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(streamPts),100,.34,8,false),new THREE.MeshStandardMaterial({color:0x356b80,roughness:.18,metalness:.34,emissive:0x0b2632,emissiveIntensity:.35})));
+const fireflyN=180,fireflyPositions=[],fireflyPhases=[];
+for(let i=0;i<fireflyN;i++){const a=ENV()*Math.PI*2,r=3+ENV()*25;fireflyPositions.push(Math.cos(a)*r,.35+ENV()*4,Math.sin(a)*r);fireflyPhases.push(ENV()*6.28);}
+const fireflyGeo=new THREE.BufferGeometry();fireflyGeo.setAttribute('position',new THREE.Float32BufferAttribute(fireflyPositions,3));fireflyGeo.setAttribute('aPhase',new THREE.Float32BufferAttribute(fireflyPhases,1));
+const fireflyMat=new THREE.ShaderMaterial({uniforms:{uTime:U.uTime},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:'attribute float aPhase;uniform float uTime;varying float vGlow;void main(){vec3 p=position;float w=uTime*1.1+aPhase;p.y+=sin(w)*.28;vGlow=.35+.65*(.5+.5*sin(w*1.7));vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp((3.2+2.2*vGlow)*300./-mv.z,1.,8.);}',
+  fragmentShader:'varying float vGlow;void main(){float d=length(gl_PointCoord-.5);float a=(1.-smoothstep(.12,.5,d))*vGlow;gl_FragColor=vec4(1.,.78,.43,a);}' });
+scene.add(new THREE.Points(fireflyGeo,fireflyMat));
 
 // ------------------------------------------------------------ post (glow) --
 const composer = new EffectComposer(renderer);
@@ -256,7 +299,8 @@ addEventListener('resize', () => {
 
 // ------------------------------------------------------------- controls --
 const controls = new OrbitControls(cam, canvas);
-controls.enableDamping = true; controls.minDistance = 3; controls.maxDistance = 30; controls.target.set(0, 2.6, 0);
+controls.enableDamping = true; controls.enablePan = true; controls.screenSpacePanning = true; controls.minDistance = .75; controls.maxDistance = 90;
+controls.minPolarAngle = .025; controls.maxPolarAngle = Math.PI * .49; controls.rotateSpeed = .9; controls.zoomSpeed = 1.1; controls.panSpeed = 1.05; controls.target.set(0, 2.6, 0);
 let manual = false;                                  // the camera flies by itself until you drag
 let autoOrbit = false;
 controls.addEventListener('start', () => { manual = true; autoOrbit = false; controls.autoRotate = false; updateControlLabels(); });
@@ -324,6 +368,7 @@ document.getElementById('orbit-toggle').addEventListener('click', () => {
 });
 document.getElementById('tree-view').addEventListener('click', () => cameraPreset(8, 5, 11, 2.5));
 document.getElementById('canopy-view').addEventListener('click', () => cameraPreset(3.5, 6.2, 6, 4.5));
+document.getElementById('forest-view').addEventListener('click', () => cameraPreset(20, 9, 24, 2.2));
 document.getElementById('home-view').addEventListener('click', () => { manual = false; autoOrbit = false; controls.autoRotate = false; setTime(t); updateControlLabels(); });
 document.getElementById('full-screen').addEventListener('click', () => {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.();

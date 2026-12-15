@@ -17,7 +17,7 @@ window.PROJECTS = [
   {
     order: 2,
     title: 'Code Sakura — 3D Cherry Blossom Tree',
-    description: 'Watch a cherry blossom tree grow through four stages with a soundtrack, live growth stats, timeline scrubbing, camera presets, and orbit controls.',
+    description: 'Explore a full twilight sakura grove with a moonlit sky, rolling grass, companion blossom trees, a stream, fireflies, music, and free orbit, pan, and zoom.',
     href: 'code-sakura.html?v=2',
     thumb: 'assets/thumbs/code-sakura.jpg',
     category: '3D',
