@@ -20,10 +20,10 @@ window.PROJECTS = [
   },
   {
     order: 3,
-    title: 'Language Heart — 117 Languages, One Heart',
-    description: 'Made with Project 1’s own code: thousands of “I love you” phrases in 117 languages — but this time they beat together as a 3D heart. Tap any phrase or pick a language to light it up. Drag to orbit.',
-    href: 'language-heart.html?v=2',
-    thumb: 'assets/thumbs/language-heart.svg',
+    title: 'Perfect Solar System — 8 Planets in 3D',
+    description: 'A perfect little solar system: the glowing Sun, all 8 planets in order with their own colours, Saturn’s rings, Earth’s Moon, an asteroid belt and a comet. Tap any planet to fly to it and read its facts.',
+    href: 'solar-system.html?v=1',
+    thumb: 'assets/thumbs/solar-system.svg',
     category: '3D',
   }
 ];
