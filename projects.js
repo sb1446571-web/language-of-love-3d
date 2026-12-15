@@ -17,8 +17,8 @@ window.PROJECTS = [
   {
     order: 2,
     title: 'Code Sakura — 3D Cherry Blossom Tree',
-    description: 'Watch a cherry blossom tree grow from a glowing code skeleton into wood, pink blossoms, and falling petals. Drag to orbit, scroll or pinch to zoom, press R to replay, and Space to pause.',
-    href: 'code-sakura.html',
+    description: 'Watch a cherry blossom tree grow through four stages with a soundtrack, live growth stats, timeline scrubbing, camera presets, and orbit controls.',
+    href: 'code-sakura.html?v=2',
     thumb: 'assets/thumbs/code-sakura.jpg',
     category: '3D',
     date: '2026-12-16',

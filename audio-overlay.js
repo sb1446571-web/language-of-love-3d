@@ -4,9 +4,12 @@
 // Pauses when app/screen goes background.
 (function () {
   var SRC = 'assets/audio/angel.mp3';
+  var REEL_SRC = 'assets/audio/sakura-theme.m4a';
   var START = 140.1;
   var SEGMENT = 90;
-  var END = START + SEGMENT;
+  var startTime = START;
+  var segmentLength = SEGMENT;
+  var endTime = startTime + segmentLength;
 
   var audio = new Audio(SRC);
   audio.preload = 'auto';
@@ -25,6 +28,7 @@
   var hint = document.getElementById('hint');
   var vol = document.getElementById('vol');
   var bar = document.getElementById('grp-music');
+  var trackSelect = document.getElementById('music-track');
 
   // Fallback if panel not present
   if (!sw) {
@@ -40,9 +44,9 @@
     if (sw) { sw.textContent = wantedOn ? '🔊 Music ON' : '🔇 Music OFF'; sw.setAttribute('aria-pressed', wantedOn ? 'true' : 'false'); }
     if (hint) { hint.style.display = (wantedOn && (pendingUnlock || mutedAutoplay)) ? 'inline' : 'none'; }
   }
-  function inSegment() { return isFinite(audio.currentTime) && audio.currentTime >= START && audio.currentTime < END - 0.2; }
-  function forceSeekStart() { try { audio.currentTime = START; } catch (err) {} }
-  function ensureStart() { try { if (!inSegment()) audio.currentTime = START; } catch (err) {} }
+  function inSegment() { return isFinite(audio.currentTime) && audio.currentTime >= startTime && audio.currentTime < endTime - 0.2; }
+  function forceSeekStart() { try { audio.currentTime = startTime; } catch (err) {} }
+  function ensureStart() { try { if (!inSegment()) audio.currentTime = startTime; } catch (err) {} }
 
   async function playAudible(forceSeek) {
     if (!wantedOn) return;
@@ -105,17 +109,28 @@
   }
 
   function stop(e) { e.stopPropagation(); }
-  [sw, vol, hint, bar].forEach(function (el) {
+  [sw, vol, hint, bar, trackSelect].forEach(function (el) {
     if (!el) return;
     el.addEventListener('pointerdown', stop);
     el.addEventListener('touchstart', stop, { passive: true });
   });
   if (sw) sw.addEventListener('click', function (e) { stop(e); if (wantedOn) stopSound(); else startSoundByUser(); });
   if (vol) vol.addEventListener('input', function (e) { audio.volume = parseFloat(e.target.value); });
+  if (trackSelect) trackSelect.addEventListener('change', function () {
+    var useReel = trackSelect.value === 'reel';
+    try { audio.pause(); } catch (e) {}
+    audio.src = useReel ? REEL_SRC : SRC;
+    startTime = useReel ? 0 : START;
+    segmentLength = useReel ? 15.9 : SEGMENT;
+    endTime = startTime + segmentLength;
+    try { audio.load(); } catch (e) {}
+    actuallyPlaying = false;
+    if (wantedOn) startSoundByUser();
+  });
 
   audio.addEventListener('timeupdate', function () {
     if (!wantedOn || !isFinite(audio.currentTime)) return;
-    if (audio.currentTime >= END) {
+    if (audio.currentTime >= endTime) {
       forceSeekStart();
       if ((actuallyPlaying || mutedAutoplay) && !document.hidden) {
         var p = audio.play(); if (p && typeof p.catch === 'function') p.catch(function () {});

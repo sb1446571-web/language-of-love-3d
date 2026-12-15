@@ -18,6 +18,22 @@
   #stages { margin-top: 8px; display: flex; gap: 14px; font: 12px ui-monospace, Consolas, monospace; color: #555a6b; }
   #stages i { font-style: normal; } #stages i.on { color: #fff; } #stages i.done { color: #8bd99a; }
   #hint { position: fixed; bottom: 16px; width: 100%; text-align: center; color: #5d6070; font: 12px ui-monospace, Consolas, monospace; pointer-events: none; }
+  .studio-panel { position: fixed; z-index: 4; left: 16px; bottom: 44px; width: min(520px,calc(100vw - 32px)); padding: 14px; border: 1px solid #ffffff20; border-radius: 16px; color: #f6f3f5; background: #111018dd; box-shadow: 0 12px 40px #0009; backdrop-filter: blur(14px); font: 12px system-ui,sans-serif; }
+  .panel-top,.panel-controls,.stats { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .panel-top { justify-content:space-between; margin-bottom:9px; }
+  .stage-name { color:#ffb1cb; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  .clock { color:#aaa3b3; font-variant-numeric:tabular-nums; }
+  .stats { gap:0; margin:10px 0; color:#a7a2ad; }
+  .stats span { padding:0 10px; border-right:1px solid #ffffff20; }
+  .stats span:first-child { padding-left:0; }.stats span:last-child { border:0; }
+  .stats b { color:#fff; font-variant-numeric:tabular-nums; }
+  .scrub { width:100%; accent-color:#ff78a6; }
+  .panel-controls { margin-top:10px; }
+  .panel-controls button { min-height:34px; padding:7px 10px; border:1px solid #ffffff24; border-radius:9px; color:#f8f4f8; background:#ffffff0d; font:600 12px system-ui,sans-serif; cursor:pointer; }
+  .panel-controls button:hover,.panel-controls button:focus-visible { background:#ff78a633; outline:1px solid #ff78a6; }
+  .music-state { margin-left:auto; color:#a7a2ad; }
+  #sakura-audio { display:none; }
+  @media(max-width:560px) { #hud { left:14px; top:14px; } #hud b {font-size:18px} #stages {gap:8px;font-size:10px} .studio-panel {left:10px;bottom:38px;width:calc(100vw - 20px);padding:11px;border-radius:13px} .stats span {padding:0 7px;font-size:11px}.panel-controls {gap:6px}.panel-controls button {padding:7px 8px;font-size:11px} .music-state {margin-left:0} }
 </style>
 <script type="importmap">
 { "imports": {
@@ -30,7 +46,20 @@
 <canvas id="gl"></canvas>
 <div id="hud"><b><span style="color:#8bff9e">Code</span> <span>Sakura</span></b>
   <div id="stages"><i>Skeleton</i><i>Wood</i><i>Blossoms</i><i>Petals</i></div></div>
-<div id="hint">drag to rotate · scroll to zoom · R replay · Space pause</div>
+<section class="studio-panel" aria-label="Animation controls">
+  <div class="panel-top"><span id="stage-name" class="stage-name">Skeleton</span><span id="clock" class="clock">00:00 / 00:16</span></div>
+  <input id="scrub" class="scrub" type="range" min="0" max="16" step="0.05" value="0" aria-label="Animation timeline">
+  <div class="stats" aria-live="polite"><span><b id="branch-count">0</b> branches</span><span><b id="blossom-count">0</b> blossoms</span><span><b>1,400</b> falling petals</span></div>
+  <div class="panel-controls">
+    <button id="play-toggle" type="button">Pause</button><button id="replay" type="button">Replay</button>
+    <button id="orbit-toggle" type="button" aria-pressed="false">Auto orbit: Off</button>
+    <button id="tree-view" type="button">Tree view</button><button id="canopy-view" type="button">Canopy view</button>
+    <button id="home-view" type="button">Reset view</button><button id="full-screen" type="button">Full screen</button>
+    <button id="music-toggle" type="button" aria-pressed="false">Play music</button><span id="music-state" class="music-state">Sound off</span>
+  </div>
+</section>
+<audio id="sakura-audio" src="assets/audio/sakura-theme.m4a" preload="none" loop></audio>
+<div id="hint">drag to rotate · pinch or scroll to zoom · use the controls to explore</div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -229,7 +258,8 @@ addEventListener('resize', () => {
 const controls = new OrbitControls(cam, canvas);
 controls.enableDamping = true; controls.minDistance = 3; controls.maxDistance = 30; controls.target.set(0, 2.6, 0);
 let manual = false;                                  // the camera flies by itself until you drag
-controls.addEventListener('start', () => manual = true);
+let autoOrbit = false;
+controls.addEventListener('start', () => { manual = true; autoOrbit = false; controls.autoRotate = false; updateControlLabels(); });
 
 // ------------------------------------------------------------- timeline --
 function setTime(t) {
@@ -258,17 +288,63 @@ function setTime(t) {
   composer.render();
   const st = t < 4.6 ? 0 : t < 7.6 ? 1 : t < 10.6 ? 2 : 3;
   document.querySelectorAll('#stages i').forEach((el, i) => el.className = i < st ? 'done' : i === st ? 'on' : '');
+  const names = ['Skeleton', 'Wood', 'Blossoms', 'Petal fall'];
+  document.getElementById('stage-name').textContent = names[st];
+  document.getElementById('branch-count').textContent = BR.length.toLocaleString();
+  document.getElementById('blossom-count').textContent = BLOS.length.toLocaleString();
+  if (!scrubbing) document.getElementById('scrub').value = Math.min(t, 16);
+  document.getElementById('clock').textContent = `00:${String(Math.floor(Math.min(t,16))).padStart(2,'0')} / 00:16`;
 }
 
 // ------------------------------------------------------------------ play --
 let t = 0, last = performance.now(), paused = false;
+let scrubbing = false, musicOn = false;
+const audio = document.getElementById('sakura-audio');
+const musicButton = document.getElementById('music-toggle');
+const musicState = document.getElementById('music-state');
+function updateControlLabels() {
+  document.getElementById('play-toggle').textContent = paused ? 'Resume' : 'Pause';
+  const orbit = document.getElementById('orbit-toggle');
+  orbit.textContent = `Auto orbit: ${autoOrbit ? 'On' : 'Off'}`;
+  orbit.setAttribute('aria-pressed', String(autoOrbit));
+}
+function cameraPreset(x, y, z, targetY) {
+  manual = true; autoOrbit = false; controls.autoRotate = false;
+  controls.target.set(0, targetY, 0); cam.position.set(x, y, z); cam.lookAt(controls.target); controls.update(); updateControlLabels();
+}
+document.getElementById('play-toggle').addEventListener('click', () => {
+  paused = !paused; if (musicOn) paused ? audio.pause() : audio.play().catch(() => {}); updateControlLabels();
+});
+document.getElementById('replay').addEventListener('click', () => {
+  t = 0; paused = false; manual = false; autoOrbit = false; controls.autoRotate = false;
+  if (musicOn) { audio.currentTime = 0; audio.play().catch(() => {}); } updateControlLabels();
+});
+document.getElementById('orbit-toggle').addEventListener('click', () => {
+  manual = true; autoOrbit = !autoOrbit; controls.autoRotate = autoOrbit; updateControlLabels();
+});
+document.getElementById('tree-view').addEventListener('click', () => cameraPreset(8, 5, 11, 2.5));
+document.getElementById('canopy-view').addEventListener('click', () => cameraPreset(3.5, 6.2, 6, 4.5));
+document.getElementById('home-view').addEventListener('click', () => { manual = false; autoOrbit = false; controls.autoRotate = false; setTime(t); updateControlLabels(); });
+document.getElementById('full-screen').addEventListener('click', () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.();
+});
+musicButton.addEventListener('click', () => {
+  musicOn = !musicOn; musicButton.setAttribute('aria-pressed', String(musicOn));
+  musicButton.textContent = musicOn ? 'Mute music' : 'Play music'; musicState.textContent = musicOn ? 'Music on' : 'Sound off';
+  if (musicOn && !paused) audio.play().catch(() => { musicState.textContent = 'Tap to allow sound'; }); else audio.pause();
+});
+audio.addEventListener('ended', () => { if (musicOn && !paused) audio.play().catch(() => {}); });
+const scrub = document.getElementById('scrub');
+scrub.addEventListener('pointerdown', () => { scrubbing = true; paused = true; if (musicOn) audio.pause(); updateControlLabels(); });
+scrub.addEventListener('input', () => { t = Number(scrub.value); manual = false; setTime(t); });
+scrub.addEventListener('change', () => { scrubbing = false; });
 addEventListener('keydown', e => {
-  if (e.code === 'Space') { paused = !paused; e.preventDefault(); }
-  if (e.key === 'r' || e.key === 'R') { t = 0; manual = false; }
+  if (e.code === 'Space' && !['BUTTON','INPUT'].includes(document.activeElement.tagName)) { paused = !paused; if (musicOn) paused ? audio.pause() : audio.play().catch(() => {}); e.preventDefault(); updateControlLabels(); }
+  if (e.key === 'r' || e.key === 'R') { t = 0; manual = false; paused = false; if (musicOn) { audio.currentTime = 0; audio.play().catch(() => {}); } updateControlLabels(); }
 });
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (!paused) { t += dt; if (t > LOOP) { t = 0; manual = false; } }
+  if (!paused) { t += dt; if (t > LOOP) { t = 0; manual = false; autoOrbit = false; controls.autoRotate = false; if (musicOn && !audio.paused) audio.currentTime = 0; updateControlLabels(); } }
   setTime(Math.min(t, 16));
   requestAnimationFrame(frame);
 }

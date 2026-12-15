@@ -10,7 +10,9 @@ The soundtrack in `assets/audio/angel.mp3` matches the supplied MP3. It starts a
 
 ## Code Sakura
 
-Project 02 in the same hub is `code-sakura.html`, an interactive cherry-blossom tree that grows through its skeleton, wood, blossoms, and falling-petal stages. Drag to orbit, scroll or pinch to zoom, press **R** to replay, and **Space** to pause. **All Projects** returns to the hub.
+Project 02 in the same hub is `code-sakura.html`, an interactive cherry-blossom tree that grows through its skeleton, wood, blossoms, and falling-petal stages. It includes the supplied reel soundtrack, live branch and blossom counts, timeline scrubbing, camera presets, auto orbit, replay, pause, and full-screen controls. **All Projects** returns to the hub.
+
+The Flower project lets visitors choose either the original 90-second Angel section or the 16-second supplied reel soundtrack from its music selector.
 
 ## Project files
 
@@ -18,6 +20,7 @@ Project 02 in the same hub is `code-sakura.html`, an interactive cherry-blossom 
 - `projects.js` — project titles, summaries, thumbnails, video previews, categories, and page links.
 - `love-flower.html` — the high-detail 3D flower project.
 - `code-sakura.html` — interactive cherry-blossom tree project.
+- `assets/audio/sakura-theme.m4a` — audio extracted from the supplied Instagram reel; the original video was left untouched.
 - `language-explorer.js` — English language picker, phrase details, and zoom view.
 - `src/` — alternate Three.js flower renderer, animation, music, and pointer controls.
 - `data/languages.json` — 117 language entries.
