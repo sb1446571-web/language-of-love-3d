@@ -58,6 +58,7 @@ async function init() {
   const flower = new Flower();
   flower.setMode('bud');
   const root = new THREE.Group();
+  scene.add(root); // without this the particle sprites are not in the scene graph
   const particleField = new ParticleField(root, languages, counts);
   particleField.build();
 
