@@ -20,10 +20,10 @@ window.PROJECTS = [
   },
   {
     order: 3,
-    title: 'Smile Garden — For You',
-    description: 'A little garden that blooms when you tap it. Falling petals, sweet messages, and a letter — made to make someone smile.',
-    href: 'smile-garden.html?v=1',
-    thumb: 'assets/thumbs/smile-garden.svg',
-    category: 'Sweet',
+    title: 'Nebula Heart — Beating Heart of Stars',
+    description: 'A strange 3D heart made of thousands of glowing stars. It assembles itself, beats like a real heart, and explodes into petals when tapped — then springs back together. Drag to orbit it.',
+    href: 'heart-nebula.html?v=1',
+    thumb: 'assets/thumbs/nebula-heart.svg',
+    category: '3D',
   }
 ];
