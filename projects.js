@@ -20,10 +20,10 @@ window.PROJECTS = [
   },
   {
     order: 3,
-    title: 'Nebula Heart — Beating Heart of Stars',
-    description: 'A strange 3D heart made of thousands of glowing stars. It assembles itself, beats like a real heart, and explodes into petals when tapped — then springs back together. Drag to orbit it.',
-    href: 'heart-nebula.html?v=1',
-    thumb: 'assets/thumbs/nebula-heart.svg',
+    title: 'Language Heart — 117 Languages, One Heart',
+    description: 'Made with Project 1’s own code: thousands of “I love you” phrases in 117 languages — but this time they beat together as a 3D heart. Tap any phrase or pick a language to light it up. Drag to orbit.',
+    href: 'language-heart.html?v=1',
+    thumb: 'assets/thumbs/language-heart.svg',
     category: '3D',
   }
 ];

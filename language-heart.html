@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language Heart · 117 languages, one heart</title>
+<!--
+  LANGUAGE HEART — Project 3, made with Project 1's own code.
+  Reuses Project 1's technique from src/particles.js (createTextTexture:
+  one canvas texture per "I love you" translation) and its data file
+  data/languages.json (117 languages). Instead of a flower, thousands of
+  those text sprites form a beating 3D heart with a tilted ring of phrases.
+  Tap any phrase, or pick a language below, to light up only that language.
+-->
+<style>
+  html,body{margin:0;height:100%;background:#07030d;overflow:hidden;font-family:system-ui,'Segoe UI',Arial,sans-serif;color:#fff}
+  canvas{display:block;touch-action:none}
+  #hud{position:fixed;left:16px;top:14px;z-index:8;pointer-events:none}
+  #hud .title{font-size:19px;font-weight:800;letter-spacing:.18em}
+  #hud .title span{color:#ff7fb0}
+  #hud .sub{margin-top:3px;font-size:11px;letter-spacing:.12em;color:#c9b8d8}
+  #dashboard{position:fixed;top:64px;left:16px;z-index:8;display:flex;gap:8px;pointer-events:none}
+  .stat{min-width:96px;padding:7px 10px;border:1px solid #ffffff25;border-radius:11px;background:#160b20d9;text-align:center}
+  .stat strong{display:block;color:#ff8ac2;font-size:16px}
+  .stat span{display:block;font-size:9px;color:#c7bdd0;letter-spacing:.07em;text-transform:uppercase;margin-top:2px}
+  #all-projects{position:fixed;right:14px;top:14px;z-index:9;padding:8px 11px;border:1px solid #ffffff30;border-radius:999px;background:#160b20d9;color:#fff;text-decoration:none;font:600 12px system-ui,sans-serif}
+  #language-detail{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:9;width:min(460px,calc(100% - 24px));display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #ffffff2b;border-radius:14px;background:#160b20e8;backdrop-filter:blur(10px)}
+  #language-picker{max-width:38%;padding:8px;border:1px solid #674259;border-radius:8px;background:#241129;color:#fff;font-size:12px}
+  #phrase-info{min-width:0;flex:1}
+  .phrase-language{font-size:10px;color:#ff9ac8;text-transform:uppercase;letter-spacing:.1em}
+  .phrase-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:700;margin-top:2px}
+  .phrase-meaning{font-size:11px;color:#d4c8d9;margin-top:2px}
+  #hint{position:fixed;left:0;right:0;bottom:16px;z-index:8;text-align:center;font-size:11px;color:#9a87ad;pointer-events:none}
+  #sound-controls{position:fixed;left:12px;bottom:12px;z-index:9}
+  #sound-controls button{padding:8px 11px;border:1px solid #ffffff30;border-radius:999px;background:#160b20d9;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}
+  #error{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;background:#07030d;color:#ffb3d1;font-size:15px;text-align:center;padding:24px}
+  @media(max-width:560px){
+    #hud .title{font-size:16px}#dashboard{top:58px;left:12px}.stat{min-width:78px;padding:6px 7px}
+    #language-detail{bottom:58px;gap:8px}#hint{font-size:10px}
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud"><div class="title">LANGUAGE <span>HEART</span></div><div class="sub">117 LANGUAGES · ONE HEART</div></div>
+<div id="dashboard" aria-label="Heart statistics">
+  <div class="stat"><strong id="phrase-count">—</strong><span>Phrases</span></div>
+  <div class="stat"><strong id="language-count">117</strong><span>Languages</span></div>
+</div>
+<a id="all-projects" href="./">All Projects</a>
+
+<section id="language-detail" aria-label="Selected phrase">
+  <select id="language-picker" aria-label="Choose a language"><option value="">All languages</option></select>
+  <div id="phrase-info">
+    <div class="phrase-language" id="phrase-language">Tap a phrase</div>
+    <div class="phrase-text" id="phrase-text">Explore all 117 languages</div>
+    <div class="phrase-meaning">Meaning: I love you</div>
+  </div>
+</section>
+<div id="hint">tap any phrase in the heart · drag to rotate · pinch or scroll to zoom</div>
+<div id="sound-controls"><button id="music-toggle" type="button" aria-pressed="false">Play music</button></div>
+<audio id="heart-audio" src="assets/audio/sakura-theme.m4a" preload="none" loop playsinline></audio>
+<div id="error"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---- Project 1's text-texture technique (from src/particles.js) ----------
+const TEXT_CACHE=new Map();
+function createTextTexture(text){
+  if(TEXT_CACHE.has(text)) return TEXT_CACHE.get(text);
+  const FONT='bold 36px "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif';
+  const measure=document.createElement('canvas').getContext('2d');
+  measure.font=FONT;
+  const w=Math.max(220,Math.ceil(measure.measureText(text).width)+80);
+  const cnv=document.createElement('canvas');
+  cnv.width=w; cnv.height=80;
+  const ctx=cnv.getContext('2d');
+  ctx.font=FONT;                       // set again after resize (critical)
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.shadowColor='#ffffff'; ctx.shadowBlur=16; ctx.fillStyle='#ffffff';
+  ctx.fillText(text,w/2,40); ctx.fillText(text,w/2,40);
+  const tex=new THREE.Texture(cnv);
+  tex.minFilter=THREE.LinearFilter; tex.magFilter=THREE.LinearFilter;
+  tex.generateMipmaps=false;
+  if(THREE.SRGBColorSpace!==undefined && 'colorSpace' in tex) tex.colorSpace=THREE.SRGBColorSpace;
+  tex.needsUpdate=true;
+  TEXT_CACHE.set(text,tex);
+  return tex;
+}
+
+// ---- heart shape (same filled-outline maths as the old Project 3) -------
+function heartOutline(t){
+  const s=Math.sin(t);
+  return { x:16*s*s*s, y:13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t) };
+}
+const rand=(a=1,b)=> b===undefined ? Math.random()*a : a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const easeInOut=t=> t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+
+async function init(){
+  // Project 1's data file: exactly 117 languages
+  const res=await fetch('data/languages.json');
+  if(!res.ok) throw new Error('languages.json load failed: '+res.status);
+  const data=await res.json();
+  const languages=data.languages;
+  if(!Array.isArray(languages) || languages.length!==117)
+    throw new Error('data/languages.json must contain exactly 117 language entries');
+
+  const picker=document.getElementById('language-picker');
+  languages.forEach(e=>{
+    const o=document.createElement('option'); o.value=e.language; o.textContent=e.language; picker.appendChild(o);
+  });
+
+  const total = innerWidth<700 ? 1700 : 2600;   // text sprites are heavy
+  document.getElementById('phrase-count').textContent=total.toLocaleString('en-US');
+  document.getElementById('language-count').textContent=String(languages.length);
+
+  // renderer / scene / camera (Project 2 style orbit controls)
+  const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(innerWidth,innerHeight);
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(0x07030d);
+  scene.fog=new THREE.FogExp2(0x07030d,0.0035);
+  const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,600);
+  camera.position.set(0,3,50);
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true; controls.dampingFactor=.06;
+  controls.autoRotate=true; controls.autoRotateSpeed=1.0;
+  controls.enablePan=false; controls.minDistance=14; controls.maxDistance=110;
+
+  // one shared material per language (Project 1's _createMaterials pattern)
+  const PALETTE=[0xff4d9d,0xff8fb8,0xc99aff,0xff9e6d,0xffd166,0xff6b9d];
+  const materials=languages.map((lang,i)=>{
+    const tex=createTextTexture(lang.translation);
+    const m=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+    m.color.set(PALETTE[i%PALETTE.length]);
+    m.userData.aspect=tex.image.width/tex.image.height;
+    return m;
+  });
+
+  const heart=new THREE.Group(); scene.add(heart);
+  const particles=[], sprites=[];
+  const SCALE=1.18;
+
+  function addSprite(langIndex,base,type,extra){
+    const mat=materials[langIndex];
+    const sp=new THREE.Sprite(mat);
+    const h=rand(.5,.9);
+    const w=clamp(h*mat.userData.aspect,.9,2.3);
+    sp.scale.set(w,h,1);
+    sp.position.copy(base);
+    sp.userData.langIndex=langIndex;
+    heart.add(sp); sprites.push(sp);
+    particles.push(Object.assign({sprite:sp,base:base.clone(),w,h,langIndex,type,
+      phase:rand(10),bob:rand(.06,.18)},extra||{}));
+  }
+
+  // heart body: filled heart outline with a dome of depth
+  const bodyN=Math.round(total*.88);
+  for(let i=0;i<bodyN;i++){
+    const o=heartOutline(rand(Math.PI*2));
+    let q=Math.sqrt(Math.random()); if(i%6===0) q=1;      // bright rim
+    const dome=Math.sqrt(Math.max(0,1-q*q));
+    const base=new THREE.Vector3(o.x*q*SCALE,(o.y*q+2.5)*SCALE,(rand(-1,1)*dome*8+rand(-1,1))*1.3);
+    addSprite(Math.floor(rand(117)),base,'heart');
+  }
+  // tilted ring of phrases orbiting the heart
+  const ringN=total-bodyN;
+  for(let i=0;i<ringN;i++){
+    addSprite(Math.floor(rand(117)),new THREE.Vector3(),'ring',
+      {angle:(i/ringN)*Math.PI*2+rand(.15), radius:rand(25,31), speed:rand(.14,.3), tiltY:rand(-1.5,1.5)});
+  }
+
+  // background stars (plain points, just for depth)
+  {
+    const n=900,p=new Float32Array(n*3);
+    for(let i=0;i<n;i++){
+      const th=rand(Math.PI*2),ph=Math.acos(rand(-1,1)),r=rand(100,190);
+      p[i*3]=r*Math.sin(ph)*Math.cos(th); p[i*3+1]=r*Math.cos(ph)*.75; p[i*3+2]=r*Math.sin(ph)*Math.sin(th);
+    }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(p,3));
+    scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:.7,color:0xcfc4ff,transparent:true,opacity:.7,depthWrite:false})));
+  }
+
+  // ---- language selection / highlight (Project 1's picker behaviour) ----
+  const langEl=document.getElementById('phrase-language');
+  const textEl=document.getElementById('phrase-text');
+  let selected=-1;
+  function selectLanguage(idx){
+    selected=idx;
+    materials.forEach((m,i)=>{ m.opacity=(idx===-1||i===idx)?1:.16; });
+    if(idx===-1){
+      picker.value='';
+      langEl.textContent='Tap a phrase';
+      textEl.textContent='Explore all 117 languages';
+      controls.autoRotate=true;
+    }else{
+      const e=languages[idx];
+      picker.value=e.language;
+      langEl.textContent=e.language;
+      textEl.textContent=e.translation; textEl.dir='auto';
+      controls.autoRotate=false;
+    }
+  }
+  picker.addEventListener('change',()=>{
+    const idx=languages.findIndex(e=>e.language===picker.value);
+    selectLanguage(idx);
+  });
+
+  // tap a phrase sprite to select its language (tap, not drag)
+  const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
+  let downX=0,downY=0,downT=0;
+  const dom=renderer.domElement;
+  dom.addEventListener('pointerdown',e=>{downX=e.clientX;downY=e.clientY;downT=performance.now();});
+  dom.addEventListener('pointerup',e=>{
+    if(Math.hypot(e.clientX-downX,e.clientY-downY)>=8 || performance.now()-downT>450) return;
+    ptr.x=(e.clientX/innerWidth)*2-1; ptr.y=-(e.clientY/innerHeight)*2+1;
+    ray.setFromCamera(ptr,camera);
+    const hit=ray.intersectObjects(sprites,false)[0];
+    if(hit) selectLanguage(hit.object.userData.langIndex);
+  });
+
+  // ---- animation: bud->bloom intro (Project 1 Flower), then heartbeat ----
+  const clock=new THREE.Clock(), startT=performance.now();
+  const tilt=new THREE.Euler(.55,0,.18), tmp=new THREE.Vector3();
+  function tick(){
+    requestAnimationFrame(tick);
+    const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
+    const bloom=easeInOut(clamp((performance.now()-startT)/3800,0,1));
+
+    const ph=(t*1.15)%1;
+    const beat=Math.exp(-ph*9)+0.55*Math.exp(-Math.max(0,ph-.16)*10);
+    const bs=1+0.055*beat*bloom;
+    heart.scale.setScalar(Math.max(.12,bloom)*bs);
+
+    for(const p of particles){
+      let x,y,z;
+      if(p.type==='ring'){
+        p.angle+=p.speed*dt;
+        tmp.set(Math.cos(p.angle)*p.radius,p.tiltY+Math.sin(t*.8+p.phase)*.5,Math.sin(p.angle)*p.radius*0.42);
+        tmp.applyEuler(tilt);
+        x=tmp.x; y=tmp.y; z=tmp.z;
+      }else{
+        x=p.base.x; y=p.base.y+Math.sin(t*1.3+p.phase)*p.bob; z=p.base.z;
+      }
+      p.sprite.position.set(x,y,z);
+      const sel = selected===-1 ? 1 : (p.langIndex===selected ? 1.6 : .8);
+      const glow=bloom*sel*(1+.14*beat);
+      p.sprite.scale.set(Math.max(.001,p.w*glow),Math.max(.001,p.h*glow),1);
+    }
+
+    controls.update();
+    renderer.render(scene,camera);
+  }
+  tick();
+
+  addEventListener('resize',()=>{
+    camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  });
+
+  // music: single useful button, same track file as Projects 2 and 3 did
+  const audio=document.getElementById('heart-audio');
+  const btn=document.getElementById('music-toggle');
+  btn.addEventListener('click',()=>{
+    const on=btn.getAttribute('aria-pressed')==='true';
+    if(on){ audio.pause(); btn.textContent='Play music'; btn.setAttribute('aria-pressed','false'); }
+    else audio.play().then(()=>{ btn.textContent='Mute music'; btn.setAttribute('aria-pressed','true'); })
+      .catch(()=>{ btn.textContent='Tap to play music'; });
+  });
+}
+
+init().catch(err=>{
+  console.error(err);
+  const el=document.getElementById('error');
+  el.style.display='flex';
+  el.textContent='Could not load the 117 languages. Please open this page online (GitHub Pages) and try again.';
+});
+</script>
+</body>
+</html>
