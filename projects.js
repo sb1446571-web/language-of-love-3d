@@ -29,8 +29,8 @@ window.PROJECTS = [
   {
     order: 4,
     title: 'Real Butterfly — A Garden Moment',
-    description: 'One beautiful moment in 3D: a monarch butterfly over a garden of 100+ flowers, with three friend butterflies, cherry trees, a pond and a rainbow — and a realistic black hole in the sky, its glowing accretion disk pulling a stream of petals in. Tap the monarch to loop.',
-    href: 'butterfly-of-love.html?v=6',
+    description: 'One beautiful moment in 3D: a monarch butterfly over a garden of 100+ flowers, with three friend butterflies in blue, yellow and pink, cherry trees, a pond, stepping stones and a rainbow. Tap the monarch to loop.',
+    href: 'butterfly-of-love.html?v=7',
     thumb: 'assets/thumbs/butterfly-of-love.svg',
     category: '3D',
   }
