@@ -17,8 +17,8 @@ window.PROJECTS = [
   {
     order: 2,
     title: 'Love in 117 Languages — Sakura Grove',
-    description: 'Explore a live 3D sakura grove with “I love you” phrases from 117 languages engraved across its branches and blossoms. Select a language and zoom directly to its phrase.',
-    href: 'code-sakura.html?v=4',
+    description: 'Explore a live 3D world built from “I love you” phrases in 117 languages: the tree, flowers, grass, sky, and landscape are all made from text particles. Select a language and zoom to its phrase.',
+    href: 'code-sakura.html?v=5',
     thumb: 'assets/thumbs/code-sakura.jpg',
     category: '3D',
     date: '2026-12-16',
