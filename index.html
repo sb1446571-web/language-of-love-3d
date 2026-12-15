@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LANGUAGE OF LOVE</title>
+<link rel="stylesheet" href="style.css">
+<script src="assets/vendor/three.min.js"></script>
+</head>
+<body>
+<div id="app">
+  <header id="header">
+    <h1>LANGUAGE OF LOVE</h1>
+    <p class="subtitle">One Flower. 117 Languages. One Feeling.</p>
+  </header>
+  <div id="scene-container"></div>
+  <div id="controls">
+    <button id="btn-bloom" class="ctl">Bloom</button>
+    <button id="btn-bud" class="ctl">Bud</button>
+    <button id="btn-autorotate" class="ctl">Auto Rotate: OFF</button>
+    <button id="btn-reset" class="ctl">Reset Camera</button>
+    <button id="btn-music" class="ctl">Play Music</button>
+    <button id="btn-mute" class="ctl">Mute: OFF</button>
+    <input type="range" id="volume" min="0" max="1" step="0.01" value="0.9" class="vol">
+    <button id="btn-fullscreen" class="ctl">Fullscreen</button>
+  </div>
+  <div id="music-status">Music: stopped</div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
