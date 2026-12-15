@@ -1,14 +1,16 @@
-// Small soundtrack controller for the supplied "Angel" mp3.
-// The flower itself is the unmodified standalone build from
-// Argupta99/creative-code-reels (love-words-flower).
+// Soundtrack controller for the supplied "Angel" mp3.
+// Starts automatically at 02:20.1 — the "love you love you" line —
+// and loops back to that point. Bottom-left switch turns it off/on.
 (function () {
   var SRC = 'assets/audio/angel.mp3';
+  var START = 140.1; // 02:20.1 — "Love you, love you" line
+
   var audio = new Audio(SRC);
-  audio.loop = true;
+  audio.loop = false; // handled manually so the loop returns to START
   audio.preload = 'auto';
 
   var ctx = null, gain = null, analyser = null, data = null;
-  var playing = false, userPaused = false, muted = false, volume = 0.9;
+  var on = true, needsGesture = false, volume = 0.9;
 
   try {
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -35,39 +37,45 @@
     return Promise.resolve();
   }
 
-  function render() {
-    play.textContent = playing ? '❚❚ Music' : '▶ Music';
-    mute.textContent = muted ? '🔇' : '🔊';
+  function seekStart() {
+    try { audio.currentTime = START; } catch (err) { /* metadata not ready yet */ }
   }
 
-  async function doPlay() {
+  async function startSound() {
     await unlock();
+    seekStart();
+    audio.muted = false;
     try {
       await audio.play();
-      playing = true;
-      userPaused = false;
+      on = true;
+      needsGesture = false;
     } catch (err) {
-      playing = false;
+      // Mobile browsers block unmuted autoplay: keep it running silently
+      // until the first tap, then jump back to the requested line.
+      on = true;
+      needsGesture = true;
+      try {
+        audio.muted = true;
+        await audio.play();
+      } catch (err2) {
+        on = false;
+      }
     }
     render();
   }
 
-  function doPause() {
+  function stopSound() {
     audio.pause();
-    playing = false;
-    userPaused = true;
+    on = false;
+    needsGesture = false;
     render();
   }
 
+  // UI
   var bar = document.createElement('div');
   bar.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;display:flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;background:rgba(8,2,12,.55);border:1px solid rgba(255,140,190,.45);color:#ffe6f0;font:12px system-ui;backdrop-filter:blur(8px)';
 
-  var label = document.createElement('span');
-  label.textContent = 'Angel';
-  label.style.opacity = '.75';
-
-  var play = document.createElement('button');
-  var mute = document.createElement('button');
+  var sw = document.createElement('button');
   var vol = document.createElement('input');
   vol.type = 'range';
   vol.min = '0';
@@ -75,44 +83,51 @@
   vol.step = '0.01';
   vol.value = String(volume);
   vol.style.width = '80px';
+  sw.style.cssText = 'background:transparent;border:1px solid rgba(255,140,190,.5);color:#ffe6f0;border-radius:999px;padding:4px 10px;cursor:pointer;font:12px system-ui;min-width:78px';
 
-  var btnCss = 'background:transparent;border:1px solid rgba(255,140,190,.5);color:#ffe6f0;border-radius:999px;padding:4px 10px;cursor:pointer;font:12px system-ui';
-  play.style.cssText = btnCss;
-  mute.style.cssText = btnCss;
+  function render() {
+    sw.textContent = on ? '🔊 Music ON' : '🔇 Music OFF';
+    sw.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
 
   function stop(e) { e.stopPropagation(); }
-  [play, mute, vol].forEach(function (el) {
-    el.addEventListener('pointerdown', stop);
-  });
-  play.addEventListener('click', function (e) {
+  [sw, vol].forEach(function (el) { el.addEventListener('pointerdown', stop); });
+  sw.addEventListener('click', function (e) {
     stop(e);
-    if (playing) doPause(); else doPlay();
-  });
-  mute.addEventListener('click', function (e) {
-    stop(e);
-    muted = !muted;
-    if (gain && ctx) gain.gain.setValueAtTime(muted ? 0 : volume, ctx.currentTime);
-    render();
+    if (on) stopSound(); else startSound();
   });
   vol.addEventListener('input', function (e) {
     volume = parseFloat(e.target.value);
-    if (gain && ctx && !muted) gain.gain.setValueAtTime(volume, ctx.currentTime);
+    if (gain && ctx) gain.gain.setValueAtTime(volume, ctx.currentTime);
   });
 
-  bar.appendChild(label);
-  bar.appendChild(play);
-  bar.appendChild(mute);
+  bar.appendChild(sw);
   bar.appendChild(vol);
   document.body.appendChild(bar);
   render();
 
-  // First tap on the flower unlocks audio on mobile browsers.
-  window.addEventListener('pointerdown', async function (e) {
-    if (bar.contains(e.target)) return;
-    if (!playing && !userPaused) await doPlay();
+  // Loop back to the "love you" line instead of the start of the song.
+  audio.addEventListener('ended', function () {
+    if (on) startSound();
   });
 
-  // Simple energy hook, in case the reel shader wants it later.
+  // First gesture: unmute the silently-running stream and re-seek to the line.
+  window.addEventListener('pointerdown', async function (e) {
+    if (bar.contains(e.target)) return;
+    if (needsGesture) {
+      needsGesture = false;
+      audio.muted = false;
+      seekStart();
+      await unlock();
+      try { await audio.play(); } catch (err) { /* ignore */ }
+      render();
+    }
+  });
+
+  // Autoplay attempt as soon as the page is ready.
+  if (audio.readyState >= 1) startSound();
+  else audio.addEventListener('loadedmetadata', startSound, { once: true });
+
   window.getAngelEnergy = function () {
     if (!analyser || !data) return 0;
     analyser.getByteTimeDomainData(data);
