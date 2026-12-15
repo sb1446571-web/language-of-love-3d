@@ -22,6 +22,7 @@
 
   function drawNav() {
     nav.innerHTML = '';
+    if (categories().length <= 2) return;
     categories().forEach(function (category) {
       var button = document.createElement('button');
       button.className = 'chip' + (category === active ? ' active' : '');
@@ -37,20 +38,16 @@
 
   function cardMarkup(project, index) {
     var media = project.thumb
-      ? '<img loading="lazy" src="' + esc(project.thumb) + '" alt="Preview of ' + esc(project.title) + '">'
-      : '<div class="no-preview">Preview unavailable</div>';
-    var stats = ['Suraj Biswas', project.views ? esc(project.views) + ' views' : '', project.date ? esc(project.date.split('-').reverse().join('/')) : ''].filter(Boolean).join(' · ');
+      ? '<a class="thumb" href="' + esc(project.href) + '"><img loading="lazy" src="' + esc(project.thumb) + '" alt="Open ' + esc(project.title) + '"></a>'
+      : '<div class="thumb"><div class="no-preview">Preview unavailable</div></div>';
     return '<article class="card">' +
       '<div class="number">' + String(index + 1).padStart(2, '0') + '</div>' +
-      '<div class="thumb">' + media + (project.duration ? '<span class="duration">' + esc(project.duration) + '</span>' : '') + '</div>' +
-      '<div class="details"><div class="channel">SB</div><div class="project-copy">' +
+      media +
+      '<div class="details"><div class="project-copy">' +
       '<h2 class="title"><a href="' + esc(project.href) + '">' + esc(project.title) + '</a></h2>' +
-      '<div class="meta">' + stats + '</div>' +
       '<div class="description">' + esc(project.description || '') + '</div>' +
-      '<a class="open-project" href="' + esc(project.href) + '">Open project <span aria-hidden="true">→</span></a>' +
       '</div></div></article>';
   }
-
 
   function drawList() {
     var query = search.value.trim().toLowerCase();

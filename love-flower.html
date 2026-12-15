@@ -4405,13 +4405,10 @@ return orthographicDepthToViewZ(depth,cameraNear,cameraFar);
     <style id="app-style">
 #boot{position:fixed;inset:0;z-index:10020;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#070306;color:#ffe2ee;font:600 14px/1.4 system-ui,sans-serif;letter-spacing:.34em;transition:opacity .7s ease}
 #boot small{font:400 11px/1.4 system-ui,sans-serif;letter-spacing:.12em;opacity:.6}
-#boot .name{margin-top:10px;font:400 12px/1.4 system-ui,sans-serif;letter-spacing:.28em;opacity:.7}
 #boot.done{opacity:0;pointer-events:none}
 #boot.error{letter-spacing:.02em;text-align:center;padding:24px;line-height:1.7}
 #loadingbar{position:fixed;left:0;top:0;height:2px;width:0;background:linear-gradient(90deg,#ff7ab8,#ffd0e4);z-index:10030;transition:width .3s ease,opacity .4s ease;box-shadow:0 0 12px #ff7ab8}
 #loadingbar.done{opacity:0}
-#credit{position:fixed;top:14px;right:16px;z-index:9990;color:rgba(255,226,238,.72);font:400 12px/1.4 system-ui,sans-serif;letter-spacing:.18em;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.6);transition:opacity .3s}
-#credit.hide{opacity:0}
 #panel{position:fixed;left:10px;right:10px;bottom:10px;z-index:10010;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none}
 #panel .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:auto;background:rgba(10,4,10,.52);border:1px solid rgba(255,140,190,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px;padding:6px 8px;max-width:100%}
 #panel button,#panel .chip{background:rgba(255,255,255,.04);border:1px solid rgba(255,140,190,.35);color:#ffe6f0;border-radius:999px;padding:6px 10px;cursor:pointer;font:11px system-ui,sans-serif;white-space:nowrap}
@@ -4426,7 +4423,6 @@ return orthographicDepthToViewZ(depth,cameraNear,cameraFar);
   #panel .grp{padding:5px 6px;gap:5px}
   #panel button{padding:6px 8px;font:10px system-ui,sans-serif}
   #panel input[type=range]{width:56px}
-  #credit{font-size:11px;top:10px;right:12px}
 }
 #all-projects{position:fixed;top:46px;right:12px;z-index:20;padding:8px 11px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(8,3,12,.78);color:#fff;text-decoration:none;font:11px Arial,Helvetica,sans-serif}
 #phrase-dashboard{position:fixed;top:14px;left:12px;z-index:20;display:flex;gap:7px;font:12px Arial,Helvetica,sans-serif;pointer-events:none}
@@ -4443,8 +4439,7 @@ return orthographicDepthToViewZ(depth,cameraNear,cameraFar);
   <body>
     <div id="root"></div>
   <div id="loadingbar"></div>
-  <div id="boot" aria-live="polite">LANGUAGE OF LOVE<small>loading…</small><span class="name">Suraj Biswas</span><span class="name" style="margin-top:2px;font-size:10px;letter-spacing:.12em;opacity:.72">IG: ryojin_shadow_suras</span></div>
-  <div id="credit">Suraj Biswas <span style="opacity:.75;font-size:10px;letter-spacing:.08em">· IG: ryojin_shadow_suras</span></div>
+  <div id="boot" aria-live="polite">LANGUAGE OF LOVE<small>loading…</small></div>
   <div id="help">360° Rotate • Zoom • Drag anywhere to look</div>
   <div id="panel">
     <div class="grp" id="grp-music">
@@ -4457,7 +4452,6 @@ return orthographicDepthToViewZ(depth,cameraNear,cameraFar);
       <button id="btn-replay" type="button">↺ Replay</button>
       <button id="btn-quality" type="button">Quality: Auto</button>
       <button id="btn-full" type="button">⛶ Full</button>
-      <button id="btn-name" type="button">Name</button>
       <button id="btn-reset" type="button">Reset View</button>
     </div>
   </div>
@@ -4475,6 +4469,6 @@ return orthographicDepthToViewZ(depth,cameraNear,cameraFar);
   <script src="audio-overlay.js?v=16"></script>
   <script src="language-explorer.js?v=2"></script>
   <script src="boot.js?v=13"></script>
-  <script src="ui-controls.js?v=15"></script>
+  <script src="ui-controls.js?v=17"></script>
   </body>
 </html>

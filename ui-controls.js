@@ -2,8 +2,6 @@
   var replay = document.getElementById('btn-replay');
   var quality = document.getElementById('btn-quality');
   var full = document.getElementById('btn-full');
-  var nameBtn = document.getElementById('btn-name');
-  var credit = document.getElementById('credit');
   var reset = document.getElementById('btn-reset');
 
   function stop(e){ e.stopPropagation(); }
@@ -31,7 +29,7 @@
       var next = cur==='auto' ? 'low' : (cur==='low' ? 'high' : 'auto');
       var u=new URL(location.href);
       u.searchParams.set('q', next);
-      u.searchParams.set('v','15');
+      u.searchParams.set('v','17');
       location.href=u.toString();
     });
   }
@@ -54,18 +52,12 @@
     if(full) full.textContent = document.fullscreenElement ? '✕ Full' : '⛶ Full';
   });
 
-  if (nameBtn && credit) nameBtn.addEventListener('click', function(e){
-    stop(e);
-    credit.classList.toggle('hide');
-    nameBtn.textContent = credit.classList.contains('hide') ? 'Show Name' : 'Name';
-  });
-
   // Reset view: reload page without changing quality/music state much (simple reliable)
   if (reset) reset.addEventListener('click', function(e){
     stop(e);
     var u=new URL(location.href);
     ['lang','seek','view','pause','reset'].forEach(function (key) { u.searchParams.delete(key); });
-    u.searchParams.set('v','15');
+    u.searchParams.set('v','17');
     u.searchParams.set('reset','1');
     location.href = u.toString();
   });
