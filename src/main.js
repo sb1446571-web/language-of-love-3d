@@ -1,9 +1,23 @@
-import { ParticleField } from './particles.js?v=4';
-import { Flower } from './flower.js?v=4';
-import { Animation } from './animation.js?v=4';
-import { AudioController } from './audio.js?v=4';
-import { Controls } from './controls.js?v=4';
-import { detectQuality, getTargetCount, computeCounts } from './performance.js?v=4';
+import { ParticleField } from './particles.js?v=5';
+import { Flower } from './flower.js?v=5';
+import { Animation } from './animation.js?v=5';
+import { AudioController } from './audio.js?v=5';
+import { Controls } from './controls.js?v=5';
+import { detectQuality, getTargetCount, computeCounts } from './performance.js?v=5';
+
+// Show any runtime error on the page itself (useful on phones without devtools).
+function showError(text) {
+  let msg = document.getElementById('debug-error');
+  if (!msg) {
+    msg = document.createElement('div');
+    msg.id = 'debug-error';
+    msg.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#3b0011;color:#fff;padding:10px;border-radius:8px;font:12px monospace;white-space:pre-wrap;';
+    document.body.appendChild(msg);
+  }
+  msg.textContent = text;
+}
+window.addEventListener('error', (e) => showError('JS error: ' + e.message));
+window.addEventListener('unhandledrejection', (e) => showError('Promise error: ' + (e.reason && e.reason.message ? e.reason.message : e.reason)));
 
 const container = document.getElementById('scene-container');
 const btnBloom = document.getElementById('btn-bloom');
@@ -69,6 +83,8 @@ async function init() {
   scene.add(root); // without this the particle sprites are not in the scene graph
   const particleField = new ParticleField(root, languages, counts);
   particleField.build();
+  const boot = document.getElementById('boot');
+  if (boot) boot.style.display = 'none';
 
   // 5. Controls
   const controls = new Controls(container, scene, camera, defaultZ);
