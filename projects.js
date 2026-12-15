@@ -17,5 +17,13 @@ window.PROJECTS = [
     href: 'code-sakura.html?v=8',
     thumb: 'assets/thumbs/code-sakura.jpg',
     category: '3D',
+  },
+  {
+    order: 3,
+    title: 'Smile Garden — For You',
+    description: 'A little garden that blooms when you tap it. Falling petals, sweet messages, and a letter — made to make someone smile.',
+    href: 'smile-garden.html?v=1',
+    thumb: 'assets/thumbs/smile-garden.svg',
+    category: 'Sweet',
   }
 ];

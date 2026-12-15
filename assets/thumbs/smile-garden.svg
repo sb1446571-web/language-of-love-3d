@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0f6"/><stop offset=".6" stop-color="#ffd3e6"/><stop offset="1" stop-color="#e7d4ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <circle cx="680" cy="82" r="42" fill="#ffd166"/>
+  <ellipse cx="560" cy="300" rx="420" ry="130" fill="#a8dba8"/>
+  <ellipse cx="240" cy="330" rx="420" ry="130" fill="#8fce96"/>
+  <g stroke="#4c9a5f" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M150 430 C145 360 155 330 150 290"/><path d="M260 430 C255 350 265 320 260 275"/>
+    <path d="M540 430 C535 350 545 320 540 275"/><path d="M650 430 C645 360 655 330 650 290"/><path d="M400 430 C395 340 405 310 400 255"/>
+  </g>
+  <g>
+    <g fill="#ff7fb0" transform="translate(150 250)"><ellipse cx="0" cy="-34" rx="18" ry="30"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(72)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(144)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(216)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(288)"/><circle r="17" fill="#ffd166"/></g>
+    <g fill="#ff9e6d" transform="translate(260 235)"><ellipse cx="0" cy="-34" rx="18" ry="30"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(72)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(144)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(216)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(288)"/><circle r="17" fill="#ffd166"/></g>
+    <g fill="#c99aff" transform="translate(540 235)"><ellipse cx="0" cy="-34" rx="18" ry="30"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(72)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(144)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(216)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(288)"/><circle r="17" fill="#ffd166"/></g>
+    <g fill="#ff6b8a" transform="translate(650 250)"><ellipse cx="0" cy="-34" rx="18" ry="30"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(72)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(144)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(216)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(288)"/><circle r="17" fill="#ffd166"/></g>
+    <g fill="#ff7fb0" transform="translate(400 205) scale(1.35)"><ellipse cx="0" cy="-34" rx="18" ry="30"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(72)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(144)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(216)"/><ellipse cx="0" cy="-34" rx="18" ry="30" transform="rotate(288)"/><circle r="17" fill="#ffd166"/></g>
+  </g>
+  <g fill="#ff8fb8" opacity=".85">
+    <ellipse cx="90" cy="70" rx="13" ry="8" transform="rotate(-25 90 70)"/><ellipse cx="210" cy="42" rx="11" ry="7" transform="rotate(20 210 42)"/>
+    <ellipse cx="330" cy="90" rx="12" ry="7" transform="rotate(-15 330 90)"/><ellipse cx="470" cy="55" rx="11" ry="7" transform="rotate(30 470 55)"/>
+    <ellipse cx="610" cy="130" rx="12" ry="7" transform="rotate(-20 610 130)"/><ellipse cx="730" cy="180" rx="11" ry="7" transform="rotate(15 730 180)"/>
+  </g>
+  <text x="400" y="82" text-anchor="middle" font-family="Arial, sans-serif" font-size="54" font-weight="700" fill="#8f2460">For You</text>
+  <text x="400" y="115" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" fill="#a34d7c">a garden that smiles back</text>
+</svg>
