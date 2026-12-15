@@ -1,9 +1,9 @@
-import { ParticleField } from './particles.js';
-import { Flower } from './flower.js';
-import { Animation } from './animation.js';
-import { AudioController } from './audio.js';
-import { Controls } from './controls.js';
-import { detectQuality, getTargetCount, computeCounts } from './performance.js';
+import { ParticleField } from './particles.js?v=3';
+import { Flower } from './flower.js?v=3';
+import { Animation } from './animation.js?v=3';
+import { AudioController } from './audio.js?v=3';
+import { Controls } from './controls.js?v=3';
+import { detectQuality, getTargetCount, computeCounts } from './performance.js?v=3';
 
 const container = document.getElementById('scene-container');
 const btnBloom = document.getElementById('btn-bloom');
@@ -38,7 +38,15 @@ async function init() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x05010a);
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-  camera.position.set(0, 0, 10);
+  // Fit the whole flower on narrow phone screens as well as desktops.
+  const fitDistance = () => {
+    const aspect = window.innerWidth / window.innerHeight;
+    const halfFov = (camera.fov * Math.PI) / 360;
+    const need = 7 / (Math.tan(halfFov) * aspect);
+    return Math.max(10, Math.min(need, 50));
+  };
+  const defaultZ = fitDistance();
+  camera.position.set(0, 0, defaultZ);
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -63,7 +71,7 @@ async function init() {
   particleField.build();
 
   // 5. Controls
-  const controls = new Controls(container, scene, camera);
+  const controls = new Controls(container, scene, camera, defaultZ);
 
   // 6. Audio
   const audio = new AudioController();
@@ -125,6 +133,9 @@ async function init() {
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
+    const newZ = fitDistance();
+    camera.position.z *= newZ / controls.defaultZ;
+    controls.defaultZ = newZ;
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 }
