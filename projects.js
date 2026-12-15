@@ -16,9 +16,9 @@ window.PROJECTS = [
   },
   {
     order: 2,
-    title: 'Code Sakura — 3D Cherry Blossom Tree',
-    description: 'Explore a full twilight sakura grove with a moonlit sky, rolling grass, companion blossom trees, a stream, fireflies, music, and free orbit, pan, and zoom.',
-    href: 'code-sakura.html?v=3',
+    title: 'Love in 117 Languages — Sakura Grove',
+    description: 'Explore a live 3D sakura grove with “I love you” phrases from 117 languages engraved across its branches and blossoms. Select a language and zoom directly to its phrase.',
+    href: 'code-sakura.html?v=4',
     thumb: 'assets/thumbs/code-sakura.jpg',
     category: '3D',
     date: '2026-12-16',

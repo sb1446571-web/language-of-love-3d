@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Code Sakura · a tree that grows out of code</title>
+<title>Love in 117 Languages · Sakura Word Tree</title>
 <!--
   CODE SAKURA, by Arpita Tech AI
   One HTML file. Double-click to open it in Chrome / Edge / Firefox (needs internet once, to load three.js).
@@ -32,8 +32,16 @@
   .panel-controls button { min-height:34px; padding:7px 10px; border:1px solid #ffffff24; border-radius:9px; color:#f8f4f8; background:#ffffff0d; font:600 12px system-ui,sans-serif; cursor:pointer; }
   .panel-controls button:hover,.panel-controls button:focus-visible { background:#ff78a633; outline:1px solid #ff78a6; }
   .music-state { margin-left:auto; color:#a7a2ad; }
+  .language-panel { position:fixed; z-index:4; top:64px; right:16px; width:min(330px,calc(100vw - 32px)); padding:13px; border:1px solid #ffffff24; border-radius:15px; color:#f8f5fa; background:#111018dc; box-shadow:0 12px 36px #0008; backdrop-filter:blur(12px); font:12px system-ui,sans-serif; }
+  .language-panel label { display:block; margin-bottom:7px; color:#c3bac9; font-weight:700; }
+  .language-panel select { width:100%; padding:9px; border:1px solid #ffffff26; border-radius:9px; color:#fff; background:#211b2a; }
+  .language-panel strong { display:block; margin-top:9px; color:#ffafca; font-size:17px; line-height:1.4; overflow-wrap:anywhere; }
+  .language-panel small { display:block; margin-top:4px; color:#a7a2ad; }
+  .language-actions { display:flex; gap:6px; margin-top:9px; }
+  .language-actions button { flex:1; padding:8px 6px; border:1px solid #ffffff24; border-radius:8px; color:#fff; background:#ffffff0d; font:600 11px system-ui,sans-serif; }
+  .language-actions button:disabled { opacity:.45; }
   #sakura-audio { display:none; }
-  @media(max-width:560px) { #hud { left:14px; top:14px; } #hud b {font-size:18px} #stages {gap:8px;font-size:10px} .studio-panel {left:10px;bottom:38px;width:calc(100vw - 20px);padding:11px;border-radius:13px} .stats span {padding:0 7px;font-size:11px}.panel-controls {gap:6px}.panel-controls button {padding:7px 8px;font-size:11px} .music-state {margin-left:0} }
+  @media(max-width:560px) { #hud { left:14px; top:14px; } #hud b {font-size:18px} #stages {gap:8px;font-size:10px} .studio-panel {left:10px;bottom:38px;width:calc(100vw - 20px);padding:11px;border-radius:13px} .stats span {padding:0 7px;font-size:11px}.panel-controls {gap:6px}.panel-controls button {padding:7px 8px;font-size:11px} .music-state {margin-left:0} .language-panel {top:60px;right:9px;width:min(290px,calc(100vw - 18px));padding:10px}.language-panel strong{font-size:15px}.language-actions button{padding:7px 4px;font-size:10px} }
 </style>
 <script type="importmap">
 { "imports": {
@@ -44,12 +52,19 @@
 <body>
 <a href="./" aria-label="Back to all projects" style="position:fixed;z-index:5;right:16px;top:16px;padding:9px 13px;border:1px solid #ffffff30;border-radius:999px;background:#08090bdd;color:#fff;text-decoration:none;font:600 13px system-ui,sans-serif;backdrop-filter:blur(8px)">← All Projects</a>
 <canvas id="gl"></canvas>
-<div id="hud"><b><span style="color:#8bff9e">Code</span> <span>Sakura</span></b>
+<div id="hud"><b><span style="color:#8bff9e">Love</span> <span>Grove</span></b>
   <div id="stages"><i>Skeleton</i><i>Wood</i><i>Blossoms</i><i>Petals</i></div></div>
+<section class="language-panel" aria-label="117 language phrase explorer">
+  <label for="language-picker">I LOVE YOU · 117 LANGUAGES</label>
+  <select id="language-picker" aria-label="Choose a language" disabled><option>Loading languages…</option></select>
+  <strong id="language-phrase" dir="auto">Preparing phrases…</strong>
+  <small id="language-counter">Translations appear across the branches and blossoms.</small>
+  <div class="language-actions"><button id="phrase-prev" type="button" disabled>Previous</button><button id="phrase-zoom" type="button" disabled>Zoom to phrase</button><button id="phrase-next" type="button" disabled>Next</button></div>
+</section>
 <section class="studio-panel" aria-label="Animation controls">
   <div class="panel-top"><span id="stage-name" class="stage-name">Skeleton</span><span id="clock" class="clock">00:00 / 00:16</span></div>
   <input id="scrub" class="scrub" type="range" min="0" max="16" step="0.05" value="0" aria-label="Animation timeline">
-  <div class="stats" aria-live="polite"><span><b id="branch-count">0</b> branches</span><span><b id="blossom-count">0</b> blossoms</span><span><b>1,400</b> falling petals</span><span><b>Open forest</b> 360°</span></div>
+  <div class="stats" aria-live="polite"><span><b id="branch-count">0</b> branches</span><span><b id="blossom-count">0</b> blossoms</span><span><b>117</b> love languages</span><span><b>1,400</b> falling petals</span></div>
   <div class="panel-controls">
     <button id="play-toggle" type="button">Pause</button><button id="replay" type="button">Replay</button>
     <button id="orbit-toggle" type="button" aria-pressed="false">Auto orbit: Off</button>
@@ -246,6 +261,7 @@ const NDU = 500; { const g = new THREE.BufferGeometry(), p = new Float32Array(ND
 // --------------------------------------------------------- sakura forest --
 // A twilight sky and open meadow surround the original animated sakura tree.
 const ENV = rng(90210);
+const phraseSprites = [];
 const sky = new THREE.Mesh(new THREE.SphereGeometry(180,40,28),new THREE.ShaderMaterial({
   side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false,
   vertexShader:'varying float vSky; void main(){vSky=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -336,6 +352,7 @@ function setTime(t) {
   document.getElementById('stage-name').textContent = names[st];
   document.getElementById('branch-count').textContent = BR.length.toLocaleString();
   document.getElementById('blossom-count').textContent = BLOS.length.toLocaleString();
+  phraseSprites.forEach(({sprite,start}) => { sprite.material.opacity = .96 * ss(start,start+.55,t); });
   if (!scrubbing) document.getElementById('scrub').value = Math.min(t, 16);
   document.getElementById('clock').textContent = `00:${String(Math.floor(Math.min(t,16))).padStart(2,'0')} / 00:16`;
 }
@@ -395,6 +412,74 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 window.seek = s => { t = s; };   // jump to a moment, e.g. seek(12)
+
+// ------------------------------------------------------ 117 love languages --
+const languagePicker=document.getElementById('language-picker');
+const languagePhrase=document.getElementById('language-phrase');
+const languageCounter=document.getElementById('language-counter');
+const phrasePrev=document.getElementById('phrase-prev'),phraseNext=document.getElementById('phrase-next'),phraseZoom=document.getElementById('phrase-zoom');
+let languageRows=[],selectedLanguage=0;
+function updatePhrasePanel(){
+  if(!languageRows.length)return;
+  const entry=languageRows[selectedLanguage];languagePhrase.textContent=entry.translation;languagePhrase.dir='auto';
+  languageCounter.textContent=(selectedLanguage+1)+' of '+languageRows.length+' languages · phrase engraved on the tree';
+  languagePicker.value=String(selectedLanguage);phrasePrev.disabled=selectedLanguage===0;phraseNext.disabled=selectedLanguage===languageRows.length-1;phraseZoom.disabled=false;
+}
+function createPhraseSprite(entry,index,position){
+  const canvasText=document.createElement('canvas');canvasText.width=512;canvasText.height=112;
+  const context=canvasText.getContext('2d'),text=entry.translation||'I love you';
+  context.clearRect(0,0,512,112);context.textAlign='center';context.textBaseline='middle';
+  context.direction=/[\u0590-\u08ff]/.test(text)?'rtl':'ltr';
+  let fontSize=42;context.font='700 '+fontSize+'px Arial, sans-serif';
+  while(context.measureText(text).width>480&&fontSize>15){fontSize-=2;context.font='700 '+fontSize+'px Arial, sans-serif';}
+  context.lineJoin='round';context.lineWidth=Math.max(3,fontSize*.15);context.strokeStyle='rgba(36,9,29,.94)';context.strokeText(text,256,56,480);
+  const color=context.createLinearGradient(24,0,488,0);color.addColorStop(0,'#fff1f7');color.addColorStop(.5,'#ff8fba');color.addColorStop(1,'#ffffff');
+  context.shadowColor='#ff4f9a';context.shadowBlur=18;context.fillStyle=color;context.fillText(text,256,56,480);context.shadowBlur=0;
+  const texture=new THREE.CanvasTexture(canvasText);texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;
+  const material=new THREE.SpriteMaterial({map:texture,transparent:true,opacity:0,depthWrite:false,depthTest:true,toneMapped:false});
+  const sprite=new THREE.Sprite(material);sprite.position.copy(position);sprite.renderOrder=3;
+  const width=clamp(.9+text.length*.035,1.05,2.35);sprite.scale.set(width,width*.22,1);sprite.userData.languageIndex=index;scene.add(sprite);
+  phraseSprites.push({sprite,start:8.4+(index/languageRows.length)*2.3,position:position.clone()});
+}
+function buildLanguageTree(rows){
+  languageRows=rows.slice(0,117);languagePicker.innerHTML='';
+  const anchors=[];
+  for(const branch of BR){
+    if(branch.depth>7)continue;
+    for(let i=1;i<branch.pts.length;i+=2){const p=branch.pts[i];if(p.y>.35)anchors.push(p);}
+  }
+  languageRows.forEach((entry,index)=>{
+    const option=document.createElement('option');option.value=String(index);option.textContent=entry.language;languagePicker.appendChild(option);
+    const anchor=anchors.length?anchors[Math.floor((index+.5)*anchors.length/languageRows.length)%anchors.length]:V(0,.5+index*.02,0);
+    const pos=anchor.clone(),radial=V(pos.x,0,pos.z);if(radial.lengthSq()<.01)radial.set(Math.cos(index),0,Math.sin(index));radial.normalize();pos.addScaledVector(radial,.16);pos.y+=.1;
+    createPhraseSprite(entry,index,pos);
+  });
+  languagePicker.disabled=false;updatePhrasePanel();
+}
+languagePicker.addEventListener('change',()=>{selectedLanguage=Number(languagePicker.value);updatePhrasePanel();});
+phrasePrev.addEventListener('click',()=>{selectedLanguage=Math.max(0,selectedLanguage-1);updatePhrasePanel();});
+phraseNext.addEventListener('click',()=>{selectedLanguage=Math.min(languageRows.length-1,selectedLanguage+1);updatePhrasePanel();});
+function focusLanguagePhrase(index){
+  if(!languageRows.length)return;
+  selectedLanguage=clamp(index,0,languageRows.length-1);updatePhrasePanel();
+  paused=true;t=16;manual=true;autoOrbit=false;controls.autoRotate=false;setTime(t);
+  const point=phraseSprites[selectedLanguage].position.clone();
+  const away=cam.position.clone().sub(controls.target);if(away.lengthSq()<.01)away.set(0,0,1);away.normalize();
+  controls.target.copy(point);cam.position.copy(point).addScaledVector(away,1.65);cam.lookAt(point);controls.update();updateControlLabels();
+  languageCounter.textContent=(selectedLanguage+1)+' of 117 languages · '+languageRows[selectedLanguage].language+' · zoom view';
+}
+phraseZoom.addEventListener('click',()=>focusLanguagePhrase(selectedLanguage));
+window.__focusSakuraPhrase=focusLanguagePhrase;
+const phraseRaycaster=new THREE.Raycaster(),phrasePointer=new THREE.Vector2();
+canvas.addEventListener('dblclick',event=>{
+  const rect=canvas.getBoundingClientRect();phrasePointer.x=((event.clientX-rect.left)/rect.width)*2-1;phrasePointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+  phraseRaycaster.setFromCamera(phrasePointer,cam);
+  const visible=phraseSprites.filter(item=>item.sprite.material.opacity>.35).map(item=>item.sprite),hit=phraseRaycaster.intersectObjects(visible,false)[0];
+  if(hit)focusLanguagePhrase(hit.object.userData.languageIndex);
+});
+fetch('data/languages.json').then(response=>{if(!response.ok)throw new Error('Language data unavailable');return response.json();}).then(data=>buildLanguageTree(data.languages||[])).catch(()=>{
+  languagePicker.innerHTML='<option>Language list unavailable</option>';languagePhrase.textContent='I love you';languageCounter.textContent='Please reload to try again.';
+});
 </script>
 </body>
 </html>
