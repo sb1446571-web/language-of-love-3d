@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Language Heart · 117 languages, one heart</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❤️</text></svg>">
 <!--
   LANGUAGE HEART — Project 3, made with Project 1's own code.
   Reuses Project 1's technique from src/particles.js (createTextTexture:
@@ -30,6 +31,11 @@
   .phrase-language{font-size:10px;color:#ff9ac8;text-transform:uppercase;letter-spacing:.1em}
   .phrase-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:700;margin-top:2px}
   .phrase-meaning{font-size:11px;color:#d4c8d9;margin-top:2px}
+  .phrase-index{font-size:10px;color:#ff9ac8;margin-top:3px}
+  .phrase-actions{display:flex;gap:6px;margin-top:8px}
+  .phrase-actions button{border:1px solid #7d4b68;border-radius:999px;padding:6px 12px;background:#2b1831;color:#fff;font-size:11px;font-weight:600;cursor:pointer}
+  .phrase-actions button:disabled{opacity:.4;cursor:default}
+  .phrase-actions button:not(:disabled):hover{background:#641d40}
   #hint{position:fixed;left:0;right:0;bottom:16px;z-index:8;text-align:center;font-size:11px;color:#9a87ad;pointer-events:none}
   #sound-controls{position:fixed;left:12px;bottom:12px;z-index:9}
   #sound-controls button{padding:8px 11px;border:1px solid #ffffff30;border-radius:999px;background:#160b20d9;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}
@@ -51,6 +57,7 @@
 <div id="dashboard" aria-label="Heart statistics">
   <div class="stat"><strong id="phrase-count">—</strong><span>Phrases</span></div>
   <div class="stat"><strong id="language-count">117</strong><span>Languages</span></div>
+  <div class="stat"><strong id="char-count">10</strong><span>Characters in “I love you”</span></div>
 </div>
 <a id="all-projects" href="./">All Projects</a>
 
@@ -60,6 +67,11 @@
     <div class="phrase-language" id="phrase-language">Tap a phrase</div>
     <div class="phrase-text" id="phrase-text">Explore all 117 languages</div>
     <div class="phrase-meaning">Meaning: I love you</div>
+    <div class="phrase-index" id="phrase-index">Tap a phrase to find it inside the heart</div>
+    <div class="phrase-actions">
+      <button id="phrase-previous" type="button" disabled>Previous</button>
+      <button id="phrase-next" type="button" disabled>Next</button>
+    </div>
   </div>
 </section>
 <div id="hint">tap any phrase in the heart · drag to rotate · pinch or scroll to zoom</div>
@@ -75,17 +87,19 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const TEXT_CACHE=new Map();
 function createTextTexture(text){
   if(TEXT_CACHE.has(text)) return TEXT_CACHE.get(text);
-  const FONT='bold 36px "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif';
+  // 2x supersampling (72px font, 160px tall canvas) so phrases stay
+  // sharp when you zoom right into the heart — Project 1 used 36px/80px.
+  const FONT='bold 72px "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif';
   const measure=document.createElement('canvas').getContext('2d');
   measure.font=FONT;
-  const w=Math.max(220,Math.ceil(measure.measureText(text).width)+80);
+  const w=Math.max(440,Math.ceil(measure.measureText(text).width)+160);
   const cnv=document.createElement('canvas');
-  cnv.width=w; cnv.height=80;
+  cnv.width=w; cnv.height=160;
   const ctx=cnv.getContext('2d');
   ctx.font=FONT;                       // set again after resize (critical)
   ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.shadowColor='#ffffff'; ctx.shadowBlur=16; ctx.fillStyle='#ffffff';
-  ctx.fillText(text,w/2,40); ctx.fillText(text,w/2,40);
+  ctx.shadowColor='#ffffff'; ctx.shadowBlur=30; ctx.fillStyle='#ffffff';
+  ctx.fillText(text,w/2,82); ctx.fillText(text,w/2,82);
   const tex=new THREE.Texture(cnv);
   tex.minFilter=THREE.LinearFilter; tex.magFilter=THREE.LinearFilter;
   tex.generateMipmaps=false;
@@ -118,9 +132,15 @@ async function init(){
     const o=document.createElement('option'); o.value=e.language; o.textContent=e.language; picker.appendChild(o);
   });
 
-  const total = innerWidth<700 ? 1700 : 2600;   // text sprites are heavy
+  // quality scaling like Project 1's src/performance.js (text sprites are
+  // heavy, so the count drops on phones / weak devices)
+  const isMobile=/Android|webOS|iPhone|iPad/i.test(navigator.userAgent||'') || innerWidth<700;
+  const cores=navigator.hardwareConcurrency||4;
+  const total = isMobile ? 1700 : (cores>=6 ? 3400 : 2600);
   document.getElementById('phrase-count').textContent=total.toLocaleString('en-US');
   document.getElementById('language-count').textContent=String(languages.length);
+  const english=languages.find(e=>e.language==='English');
+  if(english) document.getElementById('char-count').textContent=String(Array.from(english.translation).length);
 
   // renderer / scene / camera (Project 2 style orbit controls)
   const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true});
@@ -129,7 +149,7 @@ async function init(){
   const scene=new THREE.Scene(); scene.background=new THREE.Color(0x07030d);
   scene.fog=new THREE.FogExp2(0x07030d,0.0035);
   const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,600);
-  camera.position.set(0,3,50);
+  camera.position.set(14,10,78);   // intro dolly flies in to (0,3,50)
   const controls=new OrbitControls(camera,renderer.domElement);
   controls.enableDamping=true; controls.dampingFactor=.06;
   controls.autoRotate=true; controls.autoRotateSpeed=1.0;
@@ -147,7 +167,26 @@ async function init(){
 
   const heart=new THREE.Group(); scene.add(heart);
   const particles=[], sprites=[];
+  const byLang=languages.map(()=>[]);
   const SCALE=1.18;
+
+  // soft radial glow texture: heart core light + selected-phrase halo
+  function glowTexture(inner,outer){
+    const c=document.createElement('canvas'); c.width=c.height=128;
+    const g=c.getContext('2d'), gr=g.createRadialGradient(64,64,0,64,64,64);
+    gr.addColorStop(0,inner); gr.addColorStop(.4,outer); gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr; g.fillRect(0,0,128,128);
+    return new THREE.CanvasTexture(c);
+  }
+  const coreGlow=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:glowTexture('rgba(255,120,180,.85)','rgba(255,60,140,.28)'),
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}));
+  coreGlow.scale.set(62,62,1); heart.add(coreGlow);
+
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:glowTexture('rgba(255,225,140,.95)','rgba(255,180,60,.35)'),
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.95}));
+  halo.visible=false; heart.add(halo);
 
   function addSprite(langIndex,base,type,extra){
     const mat=materials[langIndex];
@@ -158,8 +197,11 @@ async function init(){
     sp.position.copy(base);
     sp.userData.langIndex=langIndex;
     heart.add(sp); sprites.push(sp);
-    particles.push(Object.assign({sprite:sp,base:base.clone(),w,h,langIndex,type,
-      phase:rand(10),bob:rand(.06,.18)},extra||{}));
+    const p=Object.assign({sprite:sp,base:base.clone(),w,h,langIndex,type,
+      phase:rand(10),bob:rand(.06,.18)},extra||{});
+    particles.push(p); byLang[langIndex].push(p);
+    sp.userData.particle=p;
+    return p;
   }
 
   // heart body: filled heart outline with a dome of depth
@@ -178,6 +220,23 @@ async function init(){
       {angle:(i/ringN)*Math.PI*2+rand(.15), radius:rand(25,31), speed:rand(.14,.3), tiltY:rand(-1.5,1.5)});
   }
 
+  // tiny glowing dots filling the gaps between text sprites, so the
+  // heart looks solid and luminous instead of sparse floating words
+  const dotMat=new THREE.PointsMaterial({size:.32,color:0xff7fb0,transparent:true,opacity:.55,
+    map:glowTexture('rgba(255,255,255,1)','rgba(255,150,200,.4)'),depthWrite:false,blending:THREE.AdditiveBlending});
+  {
+    const dn=Math.round(total*1.6), dp=new Float32Array(dn*3);
+    for(let i=0;i<dn;i++){
+      const o=heartOutline(rand(Math.PI*2));
+      let q=Math.sqrt(Math.random()); if(i%5===0) q=1;
+      const dome=Math.sqrt(Math.max(0,1-q*q));
+      dp[i*3]=o.x*q*SCALE; dp[i*3+1]=(o.y*q+2.5)*SCALE;
+      dp[i*3+2]=(rand(-1,1)*dome*8+rand(-1,1))*1.3;
+    }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(dp,3));
+    heart.add(new THREE.Points(g,dotMat));
+  }
+
   // background stars (plain points, just for depth)
   {
     const n=900,p=new Float32Array(n*3);
@@ -186,45 +245,94 @@ async function init(){
       p[i*3]=r*Math.sin(ph)*Math.cos(th); p[i*3+1]=r*Math.cos(ph)*.75; p[i*3+2]=r*Math.sin(ph)*Math.sin(th);
     }
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(p,3));
-    scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:.7,color:0xcfc4ff,transparent:true,opacity:.7,depthWrite:false})));
+    var starMat=new THREE.PointsMaterial({size:.7,color:0xcfc4ff,transparent:true,opacity:.7,depthWrite:false});
+    scene.add(new THREE.Points(g,starMat));
   }
 
   // ---- language selection / highlight (Project 1's picker behaviour) ----
+  // like Project 1's showPhrase: dim every other language, fly the camera
+  // to one exact phrase inside the heart, Previous/Next step through them.
   const langEl=document.getElementById('phrase-language');
   const textEl=document.getElementById('phrase-text');
-  let selected=-1;
-  function selectLanguage(idx){
+  const indexEl=document.getElementById('phrase-index');
+  const prevBtn=document.getElementById('phrase-previous');
+  const nextBtn=document.getElementById('phrase-next');
+  let selected=-1, selectedParticle=null, ordered=[], selIndex=0;
+  let camTween=null, introCancelled=false, bloomRefocusDone=false;
+  const camStart=camera.position.clone(), camHome=new THREE.Vector3(0,3,50);
+
+  function flyTo(worldTarget,dist){
+    const dir=camera.position.clone().sub(controls.target);
+    if(dir.lengthSq()<.001) dir.set(0,0,1); dir.normalize();
+    camTween={t0:performance.now(),dur:1400,
+      fromPos:camera.position.clone(),toPos:worldTarget.clone().add(dir.multiplyScalar(dist)),
+      fromTg:controls.target.clone(),toTg:worldTarget.clone()};
+  }
+  function focusCurrent(){
+    if(!ordered.length) return;
+    selectedParticle=ordered[selIndex];
+    halo.visible=true;
+    const kind=selectedParticle.type==='ring'?'orbiting ring':'in the heart';
+    indexEl.textContent='Phrase '+(selIndex+1)+' of '+ordered.length+' · '+kind;
+    prevBtn.disabled=nextBtn.disabled=ordered.length<2;
+    flyTo(selectedParticle.sprite.getWorldPosition(new THREE.Vector3()),13);
+  }
+  function selectLanguage(idx,preferred){
     selected=idx;
     materials.forEach((m,i)=>{ m.opacity=(idx===-1||i===idx)?1:.16; });
     if(idx===-1){
+      ordered=[]; selectedParticle=null; halo.visible=false;
       picker.value='';
       langEl.textContent='Tap a phrase';
       textEl.textContent='Explore all 117 languages';
+      indexEl.textContent='Tap a phrase to find it inside the heart';
+      prevBtn.disabled=nextBtn.disabled=true;
       controls.autoRotate=true;
+      flyTo(new THREE.Vector3(0,0,0),50);
     }else{
       const e=languages[idx];
       picker.value=e.language;
       langEl.textContent=e.language;
       textEl.textContent=e.translation; textEl.dir='auto';
       controls.autoRotate=false;
+      // instances facing the camera first, so the focus view is never blocked
+      const camDir=camera.position.clone().normalize();
+      const score=p=>{
+        const wp=p.sprite.getWorldPosition(new THREE.Vector3());
+        const s=wp.lengthSq()<.001?0:wp.normalize().dot(camDir);
+        return (p.type==='ring'?-2:0)+s;
+      };
+      ordered=byLang[idx].slice().sort((a,b)=>score(b)-score(a));
+      selIndex=preferred?Math.max(0,ordered.indexOf(preferred)):0;
+      focusCurrent();
     }
   }
   picker.addEventListener('change',()=>{
-    const idx=languages.findIndex(e=>e.language===picker.value);
-    selectLanguage(idx);
+    selectLanguage(languages.findIndex(e=>e.language===picker.value));
+  });
+  prevBtn.addEventListener('click',()=>{
+    if(ordered.length<2) return;
+    selIndex=(selIndex-1+ordered.length)%ordered.length; focusCurrent();
+  });
+  nextBtn.addEventListener('click',()=>{
+    if(ordered.length<2) return;
+    selIndex=(selIndex+1)%ordered.length; focusCurrent();
   });
 
   // tap a phrase sprite to select its language (tap, not drag)
   const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
   let downX=0,downY=0,downT=0;
   const dom=renderer.domElement;
-  dom.addEventListener('pointerdown',e=>{downX=e.clientX;downY=e.clientY;downT=performance.now();});
+  dom.addEventListener('pointerdown',e=>{
+    downX=e.clientX;downY=e.clientY;downT=performance.now();
+    camTween=null; introCancelled=true;      // user takes control
+  });
   dom.addEventListener('pointerup',e=>{
     if(Math.hypot(e.clientX-downX,e.clientY-downY)>=8 || performance.now()-downT>450) return;
     ptr.x=(e.clientX/innerWidth)*2-1; ptr.y=-(e.clientY/innerHeight)*2+1;
     ray.setFromCamera(ptr,camera);
     const hit=ray.intersectObjects(sprites,false)[0];
-    if(hit) selectLanguage(hit.object.userData.langIndex);
+    if(hit) selectLanguage(hit.object.userData.langIndex,hit.object.userData.particle);
   });
 
   // ---- animation: bud->bloom intro (Project 1 Flower), then heartbeat ----
@@ -239,6 +347,11 @@ async function init(){
     const beat=Math.exp(-ph*9)+0.55*Math.exp(-Math.max(0,ph-.16)*10);
     const bs=1+0.055*beat*bloom;
     heart.scale.setScalar(Math.max(.12,bloom)*bs);
+    // if a phrase was tapped during the intro, refocus once fully bloomed
+    if(bloom>=1 && selectedParticle && !camTween && !bloomRefocusDone){
+      bloomRefocusDone=true;
+      flyTo(selectedParticle.sprite.getWorldPosition(new THREE.Vector3()),13);
+    }
 
     for(const p of particles){
       let x,y,z;
@@ -254,6 +367,33 @@ async function init(){
       const sel = selected===-1 ? 1 : (p.langIndex===selected ? 1.6 : .8);
       const glow=bloom*sel*(1+.14*beat);
       p.sprite.scale.set(Math.max(.001,p.w*glow),Math.max(.001,p.h*glow),1);
+    }
+
+    // core glow + filler dots breathe with the heartbeat
+    coreGlow.material.opacity=.34+.3*beat*bloom;
+    const cs=52+13*beat*bloom; coreGlow.scale.set(cs,cs,1);
+    dotMat.opacity=(selected===-1?.38+.22*beat:.14)*bloom;
+    if(typeof starMat!=='undefined') starMat.opacity=.58+.22*Math.sin(t*.7);
+
+    // golden halo rides on the focused phrase
+    if(selectedParticle){
+      halo.position.copy(selectedParticle.sprite.position);
+      const pulse=1+.16*Math.sin(t*5);
+      halo.scale.set(Math.max(3,selectedParticle.w*2.4)*pulse,
+                     Math.max(2,selectedParticle.h*2.6)*pulse,1);
+    }
+
+    // intro dolly-in, unless the user grabbed the heart first
+    if(!introCancelled && !camTween){
+      const ip=clamp((performance.now()-startT)/3800,0,1);
+      if(ip<1) camera.position.lerpVectors(camStart,camHome,easeInOut(ip));
+    }
+    // smooth camera flight to a focused phrase (Project 1's focusAt)
+    if(camTween){
+      const k=clamp((performance.now()-camTween.t0)/camTween.dur,0,1), e=easeInOut(k);
+      camera.position.lerpVectors(camTween.fromPos,camTween.toPos,e);
+      controls.target.lerpVectors(camTween.fromTg,camTween.toTg,e);
+      if(k>=1) camTween=null;
     }
 
     controls.update();

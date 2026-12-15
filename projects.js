@@ -22,7 +22,7 @@ window.PROJECTS = [
     order: 3,
     title: 'Language Heart — 117 Languages, One Heart',
     description: 'Made with Project 1’s own code: thousands of “I love you” phrases in 117 languages — but this time they beat together as a 3D heart. Tap any phrase or pick a language to light it up. Drag to orbit.',
-    href: 'language-heart.html?v=1',
+    href: 'language-heart.html?v=2',
     thumb: 'assets/thumbs/language-heart.svg',
     category: '3D',
   }
