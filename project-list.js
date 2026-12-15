@@ -36,9 +36,9 @@
   }
 
   function cardMarkup(project, index) {
-    var media = project.preview
-      ? '<video class="preview-video" muted playsinline loop preload="none" poster="' + esc(project.thumb || '') + '" aria-label="Preview: ' + esc(project.title) + '"><source src="' + esc(project.preview) + '" type="video/mp4"></video><button class="preview-play" type="button" aria-pressed="false">Play preview</button>'
-      : (project.thumb ? '<img loading="lazy" src="' + esc(project.thumb) + '" alt="Preview of ' + esc(project.title) + '">' : '<div class="no-preview">Preview unavailable</div>');
+    var media = project.thumb
+      ? '<img loading="lazy" src="' + esc(project.thumb) + '" alt="Preview of ' + esc(project.title) + '">'
+      : '<div class="no-preview">Preview unavailable</div>';
     var stats = ['Suraj Biswas', project.views ? esc(project.views) + ' views' : '', project.date ? esc(project.date.split('-').reverse().join('/')) : ''].filter(Boolean).join(' · ');
     return '<article class="card">' +
       '<div class="number">' + String(index + 1).padStart(2, '0') + '</div>' +
@@ -51,35 +51,6 @@
       '</div></div></article>';
   }
 
-  function wirePreviews() {
-    list.querySelectorAll('.card').forEach(function (card) {
-      var video = card.querySelector('.preview-video');
-      var button = card.querySelector('.preview-play');
-      if (!video || !button) return;
-      function play() {
-        video.play().then(function () {
-          button.textContent = 'Pause preview';
-          button.setAttribute('aria-pressed', 'true');
-        }).catch(function () {
-          button.textContent = 'Play preview';
-        });
-      }
-      function pause() {
-        video.pause();
-        button.textContent = 'Play preview';
-        button.setAttribute('aria-pressed', 'false');
-      }
-      button.addEventListener('click', function () {
-        if (video.paused) play(); else pause();
-      });
-      card.addEventListener('mouseenter', play);
-      card.addEventListener('mouseleave', pause);
-      card.addEventListener('focusin', play);
-      card.addEventListener('focusout', function (event) {
-        if (!card.contains(event.relatedTarget)) pause();
-      });
-    });
-  }
 
   function drawList() {
     var query = search.value.trim().toLowerCase();
@@ -93,7 +64,6 @@
       return;
     }
     list.innerHTML = rows.map(cardMarkup).join('');
-    wirePreviews();
   }
 
   search.addEventListener('input', drawList);

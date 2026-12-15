@@ -1,6 +1,6 @@
 // All projects are listed here.
 // When you create something new, just add an entry to the array below —
-// Each entry can include title, description, category, thumbnail, preview video, href, and date.
+// Each entry can include title, description, category, thumbnail, href, and date.
 window.PROJECTS = [
   {
     order: 1,
