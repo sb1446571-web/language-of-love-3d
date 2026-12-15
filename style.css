@@ -6,6 +6,8 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; color:#fff; }
 #header h1 { margin:0; font-size:28px; letter-spacing:6px; font-weight:600;
   background:linear-gradient(90deg,#ff4d9d,#ff8ac2); -webkit-background-clip:text; background-clip:text; color:transparent; }
 #header .subtitle { margin:6px 0 0; font-size:14px; color:#9aa0b5; letter-spacing:2px; }
+#boot { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  color:#ff8ac2; font-size:16px; letter-spacing:2px; z-index:4; pointer-events:none; }
 #scene-container { position:absolute; inset:0; touch-action:none; }
 #scene-container canvas { display:block; }
 #controls { position:absolute; bottom:18px; left:50%; transform:translateX(-50%);
