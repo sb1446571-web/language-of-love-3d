@@ -28,9 +28,9 @@ window.PROJECTS = [
   },
   {
     order: 4,
-    title: 'Butterfly of Love — 117 Languages in Flight',
-    description: 'Made with Project 1’s code again: “I love you” in 117 languages forms a giant butterfly whose wings flap as it flies. Tap it and its words burst out, then return. Pick a language to light it up.',
-    href: 'butterfly-of-love.html?v=1',
+    title: 'Real Butterfly — The Perfect Monarch',
+    description: 'A normal, beautiful monarch butterfly in 3D: orange veined wings with white spots, flapping over a flower garden, banking into turns. Tap it (or press Do a Loop) for a barrel roll with sparkles.',
+    href: 'butterfly-of-love.html?v=2',
     thumb: 'assets/thumbs/butterfly-of-love.svg',
     category: '3D',
   }
