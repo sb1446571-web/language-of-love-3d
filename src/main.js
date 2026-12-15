@@ -1,9 +1,9 @@
-import { ParticleField } from './particles.js?v=3';
-import { Flower } from './flower.js?v=3';
-import { Animation } from './animation.js?v=3';
-import { AudioController } from './audio.js?v=3';
-import { Controls } from './controls.js?v=3';
-import { detectQuality, getTargetCount, computeCounts } from './performance.js?v=3';
+import { ParticleField } from './particles.js?v=4';
+import { Flower } from './flower.js?v=4';
+import { Animation } from './animation.js?v=4';
+import { AudioController } from './audio.js?v=4';
+import { Controls } from './controls.js?v=4';
+import { detectQuality, getTargetCount, computeCounts } from './performance.js?v=4';
 
 const container = document.getElementById('scene-container');
 const btnBloom = document.getElementById('btn-bloom');
@@ -91,10 +91,16 @@ async function init() {
     btnMusic.textContent = 'Play Music';
   });
 
-  // first user interaction may unlock the AudioContext
-  window.addEventListener('pointerdown', () => {
-    if (audio._ctx && audio._ctx.state === 'suspended') {
-      audio.resume();
+  // First tap on a phone unlocks the AudioContext and starts the song.
+  // If the user explicitly paused it, we do not restart it.
+  window.addEventListener('pointerdown', async () => {
+    await audio.resume();
+    if (audio._ready && !audio.playing && !audio.userPaused) {
+      await audio.play();
+      if (audio.playing) {
+        setMusicStatus('playing');
+        btnMusic.textContent = 'Pause Music';
+      }
     }
   });
 
@@ -111,8 +117,8 @@ async function init() {
     btnAutorotate.textContent = 'Auto Rotate: ' + (controls.autoRotate ? 'ON' : 'OFF');
   });
   btnReset.addEventListener('click', () => controls.reset());
-  btnMusic.addEventListener('click', () => {
-    audio.toggle();
+  btnMusic.addEventListener('click', async () => {
+    await audio.toggle();
     if (audio.playing) { setMusicStatus('playing'); btnMusic.textContent = 'Pause Music'; }
     else { setMusicStatus('paused'); btnMusic.textContent = 'Play Music'; }
   });
