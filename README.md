@@ -10,7 +10,7 @@ The soundtrack in `assets/audio/angel.mp3` matches the supplied MP3. It starts a
 
 ## Code Sakura
 
-Project 02 in the same hub is `code-sakura.html`, a live WebGL scene, not a prerecorded video. The entire visible world is formed from glowing text particles using “I love you” in all 117 languages: tree trunks and branches, blossoms, grass, hill contours, sky constellations, moon, stream, and falling phrases. The language selector, Previous/Next, and Zoom controls focus an inscription at its exact 3D position. Drag to orbit, right-drag to pan, and scroll or pinch to explore. The supplied reel soundtrack, timeline, camera presets, auto orbit, replay, pause, and full-screen controls remain available. **All Projects** returns to the hub.
+Project 02 in the same hub is `code-sakura.html`, a live interactive 3D cherry-blossom forest, not a prerecorded video. The tree grows automatically with the supplied reel soundtrack. After the 16-second animation finishes, the camera is released so visitors can use touch or mouse to rotate, pan, and zoom around the moonlit sky, grass, grove, stream, and tree. Music, replay, pause, timeline, camera presets, and full-screen controls remain available. **All Projects** returns to the hub.
 
 The Flower project lets visitors choose either the original 90-second Angel section or the 16-second supplied reel soundtrack from its music selector.
 
