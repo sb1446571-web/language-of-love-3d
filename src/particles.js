@@ -19,7 +19,10 @@ export function createTextTexture(text) {
   ctx.shadowBlur = 18;
   ctx.fillText(text, w / 2, 32);
   const tex = new THREE.Texture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  // r149 uses encoding; newer builds use colorSpace. Support both.
+  if (THREE.SRGBColorSpace !== undefined && 'colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
+  else if (THREE.sRGBEncoding !== undefined) tex.encoding = THREE.sRGBEncoding;
+  tex.needsUpdate = true; // required to upload the canvas to the GPU
   TEXT_CACHE.set(text, tex);
   return tex;
 }
