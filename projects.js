@@ -25,5 +25,13 @@ window.PROJECTS = [
     href: 'solar-system.html?v=2',
     thumb: 'assets/thumbs/solar-system.svg',
     category: '3D',
+  },
+  {
+    order: 4,
+    title: 'Butterfly of Love — 117 Languages in Flight',
+    description: 'Made with Project 1’s code again: “I love you” in 117 languages forms a giant butterfly whose wings flap as it flies. Tap it and its words burst out, then return. Pick a language to light it up.',
+    href: 'butterfly-of-love.html?v=1',
+    thumb: 'assets/thumbs/butterfly-of-love.svg',
+    category: '3D',
   }
 ];

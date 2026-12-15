@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Butterfly of Love · 117 languages in flight</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦋</text></svg>">
+<!--
+  BUTTERFLY OF LOVE — Project 4, made with Project 1's own code.
+  Reuses Project 1's technique from src/particles.js (createTextTexture:
+  one canvas texture per "I love you" translation, 2x supersampled) and
+  its data file data/languages.json (117 languages). Thousands of those
+  text sprites form two flapping wings: upper + lower lobes each side,
+  a dotted body, antennae and a glowing rim of filler dots.
+  Tap the butterfly and its words burst out, then spring back together.
+  Tap any phrase (or use the picker) to light up only that language.
+-->
+<style>
+  html,body{margin:0;height:100%;background:#0d0618;overflow:hidden;font-family:system-ui,'Segoe UI',Arial,sans-serif;color:#fff}
+  canvas{display:block;touch-action:none}
+  #hud{position:fixed;left:16px;top:14px;z-index:8;pointer-events:none}
+  #hud .title{font-size:19px;font-weight:800;letter-spacing:.14em}
+  #hud .title span{color:#ff9ac8}
+  #hud .sub{margin-top:3px;font-size:11px;letter-spacing:.12em;color:#cbb4dd}
+  #dashboard{position:fixed;top:64px;left:16px;z-index:8;display:flex;gap:8px;pointer-events:none}
+  .stat{min-width:96px;padding:7px 10px;border:1px solid #ffffff25;border-radius:11px;background:#1d0f2bd9;text-align:center}
+  .stat strong{display:block;color:#ff8ac2;font-size:16px}
+  .stat span{display:block;font-size:9px;color:#c7bdd0;letter-spacing:.07em;text-transform:uppercase;margin-top:2px}
+  #all-projects{position:fixed;right:14px;top:14px;z-index:9;padding:8px 11px;border:1px solid #ffffff30;border-radius:999px;background:#1d0f2bd9;color:#fff;text-decoration:none;font:600 12px system-ui,sans-serif}
+  #language-detail{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9;width:min(480px,calc(100% - 20px));
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #ffffff2b;border-radius:14px;background:#1d0f2be8;backdrop-filter:blur(10px)}
+  #language-picker{max-width:36%;padding:8px;border:1px solid #7a4a72;border-radius:8px;background:#2b1330;color:#fff;font-size:12px}
+  #phrase-info{min-width:0;flex:1}
+  .phrase-language{font-size:10px;color:#ff9ac8;text-transform:uppercase;letter-spacing:.1em}
+  .phrase-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:700;margin-top:2px}
+  .phrase-meaning{font-size:11px;color:#d8c8e6;margin-top:2px}
+  .phrase-index{font-size:10px;color:#ff9ac8;margin-top:3px}
+  .phrase-actions{display:flex;gap:6px;margin-top:8px}
+  .phrase-actions button{border:1px solid #7d4b68;border-radius:999px;padding:6px 12px;background:#33162e;color:#fff;font-size:11px;font-weight:600;cursor:pointer}
+  .phrase-actions button:disabled{opacity:.4;cursor:default}
+  .phrase-actions button:not(:disabled):hover{background:#641d40}
+  #hint{position:fixed;left:0;right:0;bottom:118px;z-index:8;text-align:center;font-size:11px;color:#a98fc0;pointer-events:none}
+  #sound-controls{position:fixed;left:12px;bottom:14px;z-index:9}
+  #sound-controls button{padding:8px 11px;border:1px solid #ffffff30;border-radius:999px;background:#1d0f2bd9;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}
+  #error{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;background:#0d0618;color:#ffb3d1;font-size:15px;text-align:center;padding:24px}
+  @media(max-width:560px){
+    #hud .title{font-size:15px}
+    #dashboard{top:58px;left:12px}.stat{min-width:74px;padding:6px 7px}.stat strong{font-size:13px}
+    #hint{display:none}
+    #language-detail{bottom:10px;padding:9px 11px}
+    #sound-controls{bottom:auto;top:52px;left:12px}
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud"><div class="title">BUTTERFLY <span>OF LOVE</span></div><div class="sub">117 LANGUAGES · ONE BUTTERFLY</div></div>
+<div id="dashboard" aria-label="Butterfly statistics">
+  <div class="stat"><strong id="phrase-count">—</strong><span>Phrases</span></div>
+  <div class="stat"><strong id="language-count">117</strong><span>Languages</span></div>
+  <div class="stat"><strong id="char-count">10</strong><span>Characters in “I love you”</span></div>
+</div>
+<a id="all-projects" href="./">All Projects</a>
+
+<section id="language-detail" aria-label="Selected phrase">
+  <select id="language-picker" aria-label="Choose a language"><option value="">All languages</option></select>
+  <div id="phrase-info">
+    <div class="phrase-language" id="phrase-language">Tap a phrase</div>
+    <div class="phrase-text" id="phrase-text">Explore all 117 languages</div>
+    <div class="phrase-meaning">Meaning: I love you</div>
+    <div class="phrase-index" id="phrase-index">Tap the butterfly — its words will burst and return</div>
+    <div class="phrase-actions">
+      <button id="phrase-previous" type="button" disabled>Previous</button>
+      <button id="phrase-next" type="button" disabled>Next</button>
+    </div>
+  </div>
+</section>
+<div id="hint">tap the butterfly to burst its words · tap a phrase to light its language · drag to orbit</div>
+<div id="sound-controls"><button id="music-toggle" type="button" aria-pressed="false">Play music</button></div>
+<audio id="butterfly-audio" src="assets/audio/sakura-theme.m4a" preload="none" loop playsinline></audio>
+<div id="error"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---- Project 1's text-texture technique (from src/particles.js), 2x ------
+const TEXT_CACHE=new Map();
+function createTextTexture(text){
+  if(TEXT_CACHE.has(text)) return TEXT_CACHE.get(text);
+  const FONT='bold 72px "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif';
+  const measure=document.createElement('canvas').getContext('2d');
+  measure.font=FONT;
+  const w=Math.max(440,Math.ceil(measure.measureText(text).width)+160);
+  const cnv=document.createElement('canvas');
+  cnv.width=w; cnv.height=160;
+  const ctx=cnv.getContext('2d');
+  ctx.font=FONT;                       // set again after resize (critical)
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.shadowColor='#ffffff'; ctx.shadowBlur=30; ctx.fillStyle='#ffffff';
+  ctx.fillText(text,w/2,82); ctx.fillText(text,w/2,82);
+  const tex=new THREE.Texture(cnv);
+  tex.minFilter=THREE.LinearFilter; tex.magFilter=THREE.LinearFilter;
+  tex.generateMipmaps=false;
+  if(THREE.SRGBColorSpace!==undefined && 'colorSpace' in tex) tex.colorSpace=THREE.SRGBColorSpace;
+  tex.needsUpdate=true;
+  TEXT_CACHE.set(text,tex);
+  return tex;
+}
+function glowTexture(inner,mid){
+  const c=document.createElement('canvas'); c.width=c.height=128;
+  const g=c.getContext('2d'), gr=g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,inner); gr.addColorStop(.4,mid); gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr; g.fillRect(0,0,128,128);
+  return new THREE.CanvasTexture(c);
+}
+const rand=(a=1,b)=> b===undefined ? Math.random()*a : a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const easeInOut=t=> t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+const easeOut=t=>1-Math.pow(1-t,3);
+
+// ------------------------------------------------------------- wing shape --
+// each wing = upper lobe + lower lobe (rotated ellipses), sampled in 2D.
+const UPPER={cx:3.35,cy:1.95,rx:3.45,ry:2.15,a:-0.35};
+const LOWER={cx:2.85,cy:-2.25,rx:2.65,ry:1.85,a:0.5};
+function inEllipse(x,y,e){
+  const dx=x-e.cx, dy=y-e.cy, c=Math.cos(-e.a), s=Math.sin(-e.a);
+  const u=dx*c-dy*s, v=dx*s+dy*c;
+  return (u*u)/(e.rx*e.rx)+(v*v)/(e.ry*e.ry);
+}
+function sampleWing(rim){
+  for(let tries=0;tries<40;tries++){
+    let x,y;
+    if(rim){
+      const e=Math.random()<.62?UPPER:LOWER, t=rand(Math.PI*2);
+      const lx=Math.cos(t)*e.rx, ly=Math.sin(t)*e.ry;
+      const c=Math.cos(e.a), s=Math.sin(e.a);
+      x=e.cx+lx*c-ly*s; y=e.cy+lx*s+ly*c;
+    }else{
+      x=rand(.25,6.9); y=rand(-4.3,4.3);
+    }
+    const qu=inEllipse(x,y,UPPER), ql=inEllipse(x,y,LOWER);
+    const q=Math.min(qu,ql);
+    if(q<=1){
+      const depth=Math.sqrt(Math.max(0,1-q));
+      return {x,y,z:-depth*rand(.2,.9)+rand(-.22,.22),lobe:qu<=ql?'upper':'lower'};
+    }
+  }
+  return {x:3.3,y:1.9,z:0,lobe:'upper'};
+}
+
+async function init(){
+  // Project 1's data file: exactly 117 languages
+  const res=await fetch('data/languages.json');
+  if(!res.ok) throw new Error('languages.json load failed: '+res.status);
+  const languages=(await res.json()).languages;
+  if(!Array.isArray(languages) || languages.length!==117)
+    throw new Error('data/languages.json must contain exactly 117 language entries');
+
+  const picker=document.getElementById('language-picker');
+  languages.forEach(e=>{
+    const o=document.createElement('option'); o.value=e.language; o.textContent=e.language; picker.appendChild(o);
+  });
+
+  // quality scaling like Project 1's src/performance.js
+  const isMobile=/Android|webOS|iPhone|iPad/i.test(navigator.userAgent||'') || innerWidth<700;
+  const cores=navigator.hardwareConcurrency||4;
+  const total=isMobile?1600:(cores>=6?3200:2400);
+  document.getElementById('phrase-count').textContent=total.toLocaleString('en-US');
+  document.getElementById('language-count').textContent=String(languages.length);
+  const english=languages.find(e=>e.language==='English');
+  if(english) document.getElementById('char-count').textContent=String(Array.from(english.translation).length);
+
+  // renderer / scene / camera
+  const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(innerWidth,innerHeight);
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0d0618);
+  scene.fog=new THREE.FogExp2(0x0d0618,0.004);
+  const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,600);
+  camera.position.set(10,14,64);                        // fly-in start
+
+  // fit the whole wingspan (~15 units) at any aspect, like Project 3 fix
+  function fittedHome(){
+    const aspect=innerWidth/innerHeight;
+    camera.fov=aspect<0.8?68:55;
+    camera.aspect=aspect; camera.updateProjectionMatrix();
+    const tV=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+    const dist=clamp(Math.max(9.5/(tV*aspect),6.5/tV,24),24,120);
+    return new THREE.Vector3(0,1.6,dist);
+  }
+  let HOME=fittedHome();
+
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true; controls.dampingFactor=.06;
+  controls.enablePan=false; controls.minDistance=7; controls.maxDistance=160;
+  controls.autoRotate=true; controls.autoRotateSpeed=.8;
+
+  scene.add(new THREE.AmbientLight(0xffe0f0,.5));
+
+  // background stars + drifting pollen dust
+  {
+    const n=900,p=new Float32Array(n*3);
+    for(let i=0;i<n;i++){
+      const th=rand(Math.PI*2),ph=Math.acos(rand(-1,1)),r=rand(120,280);
+      p[i*3]=r*Math.sin(ph)*Math.cos(th); p[i*3+1]=r*Math.cos(ph); p[i*3+2]=r*Math.sin(ph)*Math.sin(th);
+    }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(p,3));
+    scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:.9,color:0xd8c8ff,transparent:true,opacity:.7,depthWrite:false})));
+  }
+  const pollenN=220, pollenPos=new Float32Array(pollenN*3);
+  for(let i=0;i<pollenN;i++){
+    pollenPos[i*3]=rand(-26,26); pollenPos[i*3+1]=rand(-14,16); pollenPos[i*3+2]=rand(-20,14);
+  }
+  const pollenGeo=new THREE.BufferGeometry();
+  pollenGeo.setAttribute('position',new THREE.BufferAttribute(pollenPos,3));
+  scene.add(new THREE.Points(pollenGeo,new THREE.PointsMaterial({
+    size:.22,color:0xffc2dd,map:glowTexture('rgba(255,255,255,1)','rgba(255,160,210,.4)'),
+    transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending})));
+
+  // one shared material per language (Project 1's _createMaterials pattern)
+  const PALETTE=[0xff4d9d,0xff8fb8,0xc99aff,0xff9e6d,0xffd166,0xff6b9d];
+  const materials=languages.map((lang,i)=>{
+    const tex=createTextTexture(lang.translation);
+    const m=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+    m.color.set(PALETTE[i%PALETTE.length]);
+    m.userData.aspect=tex.image.width/tex.image.height;
+    return m;
+  });
+
+  // ---------------------------------------------------------- butterfly --
+  const butterfly=new THREE.Group(); scene.add(butterfly);
+  const wingL=new THREE.Group(), wingR=new THREE.Group(), bodyG=new THREE.Group();
+  butterfly.add(wingL,wingR,bodyG);
+
+  const particles=[], sprites=[];
+  const byLang=languages.map(()=>[]);
+
+  function addSprite(parent,langIndex,base,type){
+    const mat=materials[langIndex];
+    const sp=new THREE.Sprite(mat);
+    const h=type==='body'?rand(.34,.5):rand(.42,.78);
+    const w=clamp(h*mat.userData.aspect,.7,2.1);
+    sp.scale.set(w,h,1);
+    sp.position.copy(base);
+    sp.userData.langIndex=langIndex;
+    parent.add(sp); sprites.push(sp);
+    const p={sprite:sp,parent,base:base.clone(),w,h,langIndex,type,
+      phase:rand(10),off:new THREE.Vector3(),vel:new THREE.Vector3()};
+    sp.userData.particle=p;
+    particles.push(p); byLang[langIndex].push(p);
+    return p;
+  }
+
+  // wings: sampled text sprites, rim points sharpen the outline
+  const wingTotal=Math.round(total*.92);
+  for(let i=0;i<wingTotal;i++){
+    const side=i%2===0?1:-1;
+    const s=sampleWing(i%6===0);
+    const base=new THREE.Vector3(side*s.x,s.y,s.z);
+    addSprite(side>0?wingR:wingL,Math.floor(rand(117)),base,s.lobe);
+  }
+  // body: a glowing spine of phrases down the middle
+  const bodyN=total-wingTotal;
+  for(let i=0;i<bodyN;i++){
+    const y=-3+6*(i/Math.max(1,bodyN-1))+rand(-.18,.18);
+    const base=new THREE.Vector3(rand(-.2,.2),y,.3);
+    addSprite(bodyG,Math.floor(rand(117)),base,'body');
+  }
+  // wing filler dots (solid glow between the words)
+  function wingDots(parent,side){
+    const n=900,dp=new Float32Array(n*3);
+    for(let i=0;i<n;i++){
+      const s=sampleWing(i%5===0);
+      dp[i*3]=side*s.x; dp[i*3+1]=s.y; dp[i*3+2]=s.z-.15;
+    }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(dp,3));
+    const m=new THREE.PointsMaterial({size:.3,color:side>0?0xff7fb0:0xff9ac8,transparent:true,opacity:.5,
+      map:glowTexture('rgba(255,255,255,1)','rgba(255,150,200,.4)'),depthWrite:false,blending:THREE.AdditiveBlending});
+    parent.add(new THREE.Points(g,m));
+    return m;
+  }
+  const dotMatR=wingDots(wingR,1), dotMatL=wingDots(wingL,-1);
+
+  // head + antennae with glowing tips
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.42,20,14),
+    new THREE.MeshBasicMaterial({color:0xffd166}));
+  head.position.set(0,3.25,.25); bodyG.add(head);
+  [-1,1].forEach(side=>{
+    const curve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0,3.4,.2),
+      new THREE.Vector3(side*.7,4.4,.25),
+      new THREE.Vector3(side*1.6,5.1,.35),
+    ]);
+    const line=new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(curve.getPoints(16)),
+      new THREE.LineBasicMaterial({color:0xffd166,transparent:true,opacity:.85}));
+    bodyG.add(line);
+    const tip=new THREE.Sprite(new THREE.SpriteMaterial({
+      map:glowTexture('rgba(255,230,160,1)','rgba(255,180,60,.4)'),
+      transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+    tip.scale.set(1.15,1.15,1); tip.position.set(side*1.6,5.1,.35); bodyG.add(tip);
+  });
+  // soft glow behind the whole butterfly
+  const aura=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:glowTexture('rgba(255,120,190,.5)','rgba(200,80,255,.18)'),
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.5}));
+  aura.scale.set(24,19,1); aura.position.z=-2.5; butterfly.add(aura);
+
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:glowTexture('rgba(255,225,140,.95)','rgba(255,180,60,.35)'),
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.95}));
+  halo.visible=false;
+
+  // burst: every word springs outward from the body, then drifts home
+  function burst(){
+    for(const p of particles){
+      const d=p.base.clone();   // already signed: left wing base.x is negative
+      const len=Math.max(1.2,d.length());
+      p.vel.addScaledVector(d.normalize(),rand(1.2,4.2));
+      p.vel.x+=(p.parent===wingL?-1:1)*rand(0,2.2);
+      p.vel.y+=rand(-1.6,2.2); p.vel.z+=rand(-1,2.6);
+    }
+  }
+
+  // ------------------------------------------------------- selection UI --
+  const langEl=document.getElementById('phrase-language');
+  const textEl=document.getElementById('phrase-text');
+  const indexEl=document.getElementById('phrase-index');
+  const prevBtn=document.getElementById('phrase-previous');
+  const nextBtn=document.getElementById('phrase-next');
+  let selected=-1, selectedParticle=null, ordered=[], selIndex=0;
+  let camTween=null, introCancelled=false;
+
+  function flyTo(targetPos,dist,auto){
+    const dir=camera.position.clone().sub(controls.target);
+    if(dir.lengthSq()<.001) dir.set(0,0,1); dir.normalize();
+    camTween={t0:performance.now(),dur:1300,moving:true,
+      fromPos:camera.position.clone(),toPos:targetPos.clone().addScaledVector(dir,dist),
+      fromTg:controls.target.clone(),toTg:targetPos.clone()};
+    controls.autoRotate=auto;
+  }
+  function focusCurrent(){
+    if(!ordered.length) return;
+    selectedParticle=ordered[selIndex];
+    indexEl.textContent='Phrase '+(selIndex+1)+' of '+ordered.length+' · '+selectedParticle.type;
+    prevBtn.disabled=nextBtn.disabled=ordered.length<2;
+  }
+  function selectLanguage(idx,preferred){
+    selected=idx;
+    materials.forEach((m,i)=>{ m.opacity=(idx===-1||i===idx)?1:.14; });
+    if(idx===-1){
+      ordered=[]; selectedParticle=null; halo.visible=false;
+      picker.value='';
+      langEl.textContent='Tap a phrase';
+      textEl.textContent='Explore all 117 languages';
+      indexEl.textContent='Tap the butterfly — its words will burst and return';
+      prevBtn.disabled=nextBtn.disabled=true;
+      flyTo(new THREE.Vector3(0,1,0),HOME.length(),true);
+    }else{
+      const e=languages[idx];
+      picker.value=e.language;
+      langEl.textContent=e.language;
+      textEl.textContent=e.translation; textEl.dir='auto';
+      ordered=byLang[idx].slice();
+      selIndex=preferred?Math.max(0,ordered.indexOf(preferred)):0;
+      focusCurrent();
+      flyTo(new THREE.Vector3(0,1,0),17,false);
+    }
+  }
+  picker.addEventListener('change',()=>{
+    selectLanguage(languages.findIndex(e=>e.language===picker.value));
+  });
+  prevBtn.addEventListener('click',()=>{
+    if(ordered.length<2) return;
+    selIndex=(selIndex-1+ordered.length)%ordered.length; focusCurrent();
+  });
+  nextBtn.addEventListener('click',()=>{
+    if(ordered.length<2) return;
+    selIndex=(selIndex+1)%ordered.length; focusCurrent();
+  });
+
+  // tap (not drag): burst + select a tapped phrase's language
+  const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
+  let downX=0,downY=0,downT=0;
+  const dom=renderer.domElement;
+  dom.addEventListener('pointerdown',e=>{
+    downX=e.clientX; downY=e.clientY; downT=performance.now();
+    camTween=null; introCancelled=true;
+  });
+  dom.addEventListener('pointerup',e=>{
+    if(Math.hypot(e.clientX-downX,e.clientY-downY)>=8 || performance.now()-downT>450) return;
+    burst();
+    ptr.x=(e.clientX/innerWidth)*2-1; ptr.y=-(e.clientY/innerHeight)*2+1;
+    ray.setFromCamera(ptr,camera);
+    const hit=ray.intersectObjects(sprites,false)[0];
+    if(hit) selectLanguage(hit.object.userData.langIndex,hit.object.userData.particle);
+  });
+
+  // intro flight-in (cancelled by the first grab)
+  camTween={t0:performance.now(),dur:2600,moving:false,
+    fromPos:camera.position.clone(),toPosFixed:HOME.clone(),
+    fromTg:new THREE.Vector3(0,0,0),toTgFixed:new THREE.Vector3(0,1,0)};
+
+  // ------------------------------------------------------------ animate --
+  const clock=new THREE.Clock(), startT=performance.now();
+  const tmpDir=new THREE.Vector3();
+  function tick(){
+    requestAnimationFrame(tick);
+    const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
+    const bloom=easeOut(clamp((performance.now()-startT)/3200,0,1));
+
+    // wing flap: fast, wide, both tips sweeping together around the body
+    const flapAmp=.95*bloom+.12;
+    const flap=Math.sin(t*7.2)*flapAmp;
+    wingL.rotation.y=flap;
+    wingR.rotation.y=-flap;
+
+    // gentle flight path: hover, drift, turn — like a real butterfly
+    butterfly.position.set(Math.sin(t*.23)*1.4,Math.sin(t*1.15)*.75,Math.sin(t*.31)*.8);
+    butterfly.rotation.y=Math.sin(t*.27)*.55;
+    butterfly.rotation.z=Math.sin(t*.9)*.08;
+    butterfly.rotation.x=Math.sin(t*.6)*.06;
+    butterfly.scale.setScalar(.25+.75*bloom);
+    aura.material.opacity=.35+.2*Math.sin(t*2.1)*bloom;
+
+    for(const p of particles){
+      // burst spring back home
+      p.vel.addScaledVector(p.off,-.045);
+      p.vel.multiplyScalar(.90);
+      p.off.add(p.vel);
+      p.sprite.position.set(p.base.x+p.off.x,p.base.y+p.off.y,p.base.z+p.off.z);
+      const sel=selected===-1?1:(p.langIndex===selected?1.55:.75);
+      const glow=bloom*sel*(1+.07*Math.sin(t*7.2+p.phase));
+      p.sprite.scale.set(Math.max(.001,p.w*glow),Math.max(.001,p.h*glow),1);
+    }
+    dotMatL.opacity=dotMatR.opacity=(selected===-1?.45:.13)*bloom;
+
+    // golden halo rides the focused phrase, whatever wing it is on
+    if(selectedParticle){
+      if(halo.parent!==selectedParticle.sprite.parent)
+        selectedParticle.sprite.parent.add(halo);
+      halo.position.copy(selectedParticle.sprite.position);
+      const pulse=1+.16*Math.sin(t*5);
+      halo.scale.set(Math.max(3,selectedParticle.w*2.4)*pulse,
+                     Math.max(2,selectedParticle.h*2.6)*pulse,1);
+      halo.visible=true;
+    }else halo.visible=false;
+
+    // drifting pollen
+    for(let i=0;i<pollenN;i++){
+      pollenPos[i*3+1]+=dt*.35;
+      pollenPos[i*3]+=Math.sin(t*.7+i)*dt*.25;
+      if(pollenPos[i*3+1]>17) pollenPos[i*3+1]=-14;
+    }
+    pollenGeo.attributes.position.needsUpdate=true;
+
+    // camera flight (intro + language focus)
+    if(camTween){
+      const k=clamp((performance.now()-camTween.t0)/camTween.dur,0,1), e=easeInOut(k);
+      const toTg=camTween.moving?camTween.toTg:camTween.toTgFixed;
+      const toPos=camTween.moving?camTween.toPos:camTween.toPosFixed;
+      camera.position.lerpVectors(camTween.fromPos,toPos,e);
+      controls.target.lerpVectors(camTween.fromTg,toTg,e);
+      if(k>=1) camTween=null;
+    }
+
+    controls.update();
+    renderer.render(scene,camera);
+  }
+  tick();
+
+  addEventListener('resize',()=>{
+    HOME=fittedHome();
+    if(selected===-1 && !camTween){
+      controls.target.set(0,1,0);
+      camera.position.copy(HOME);
+    }
+    renderer.setSize(innerWidth,innerHeight);
+  });
+
+  // music: single useful button, same track file as the other projects
+  const audio=document.getElementById('butterfly-audio');
+  const btn=document.getElementById('music-toggle');
+  btn.addEventListener('click',()=>{
+    const on=btn.getAttribute('aria-pressed')==='true';
+    if(on){ audio.pause(); btn.textContent='Play music'; btn.setAttribute('aria-pressed','false'); }
+    else audio.play().then(()=>{ btn.textContent='Mute music'; btn.setAttribute('aria-pressed','true'); })
+      .catch(()=>{ btn.textContent='Tap to play music'; });
+  });
+}
+
+init().catch(err=>{
+  console.error(err);
+  const el=document.getElementById('error');
+  el.style.display='flex';
+  el.textContent='Could not load the 117 languages. Please open this page online (GitHub Pages) and try again.';
+});
+</script>
+</body>
+</html>
