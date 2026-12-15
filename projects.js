@@ -28,9 +28,9 @@ window.PROJECTS = [
   },
   {
     order: 4,
-    title: 'Real Butterfly — The Perfect Monarch',
-    description: 'A normal, beautiful monarch butterfly in 3D: orange veined wings with white spots, flapping over a flower garden, banking into turns. Tap it (or press Do a Loop) for a barrel roll with sparkles.',
-    href: 'butterfly-of-love.html?v=2',
+    title: 'Real Butterfly — A Garden Moment',
+    description: 'One beautiful moment in 3D: a monarch butterfly over a garden of 100+ flowers, with three friend butterflies in blue, yellow and pink, cherry trees, a pond, stepping stones and a rainbow. Tap the monarch to loop.',
+    href: 'butterfly-of-love.html?v=3',
     thumb: 'assets/thumbs/butterfly-of-love.svg',
     category: '3D',
   }
