@@ -15,7 +15,7 @@
 
   if (!gl) {
     clearInterval(prog); setBar(100);
-    if (boot) { boot.className = 'error'; boot.innerHTML = 'WebGL supported নয়<span style="display:block;height:8px"></span><small>Chrome / Safari / Firefox এ খুলুন।</small>'; }
+    if (boot) { boot.className = 'error'; boot.innerHTML = 'WebGL is not supported<span style="display:block;height:8px"></span><small>Open it in Chrome / Safari / Firefox.</small>'; }
     return;
   }
 
@@ -32,7 +32,7 @@
       });
     } else if (Date.now() - t0 > 20000) {
       clearInterval(timer); clearInterval(prog); setBar(100);
-      if (boot) { boot.className = 'error'; boot.innerHTML = 'লোড হতে দেরি হচ্ছে<span style="display:block;height:8px"></span><small><a href="?q=low&v=13" style="color:#ff8ac2">Low mode</a> বা <a href="flower.html" style="color:#ff8ac2">pure version</a> খুলুন।</small>'; }
+      if (boot) { boot.className = 'error'; boot.innerHTML = 'This is taking too long to load<span style="display:block;height:8px"></span><small>Open <a href="?q=low&v=13" style="color:#ff8ac2">Low mode</a> or the <a href="flower.html" style="color:#ff8ac2">pure version</a>.</small>'; }
     }
   }, 120);
 })();

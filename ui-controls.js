@@ -31,7 +31,7 @@
       var next = cur==='auto' ? 'low' : (cur==='low' ? 'high' : 'auto');
       var u=new URL(location.href);
       u.searchParams.set('q', next);
-      u.searchParams.set('v','13');
+      u.searchParams.set('v','15');
       location.href=u.toString();
     });
   }
@@ -64,7 +64,8 @@
   if (reset) reset.addEventListener('click', function(e){
     stop(e);
     var u=new URL(location.href);
-    u.searchParams.set('v','13');
+    ['lang','seek','view','pause','reset'].forEach(function (key) { u.searchParams.delete(key); });
+    u.searchParams.set('v','15');
     u.searchParams.set('reset','1');
     location.href = u.toString();
   });
@@ -75,7 +76,7 @@
 (function(){
   var lastTap = 0;
   var zoomed = false;
-  function isUI(t){ return t && t.closest && t.closest('#panel,#boot'); }
+  function isUI(t){ return t && t.closest && t.closest('#panel,#boot,#phrase-explorer,#phrase-dashboard,#all-projects'); }
   function fireZoom(clientX, clientY, dir){
     var canvas = document.querySelector('#root canvas') || document.querySelector('canvas');
     if (!canvas) return;

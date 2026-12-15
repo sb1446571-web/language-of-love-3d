@@ -1,11 +1,11 @@
-// Soundtrack controller (v13). Uses existing #btn-music/#vol/#hint controls.
+// Soundtrack controller (v14). Uses existing #btn-music/#vol/#hint controls.
 // Starts at 02:20.1 ("love you, love you"). Tries audible autoplay; if blocked,
 // falls back to muted playback so timing matches, then unmutes on first gesture.
 // Pauses when app/screen goes background.
 (function () {
   var SRC = 'assets/audio/angel.mp3';
   var START = 140.1;
-  var SEGMENT = 30;
+  var SEGMENT = 90;
   var END = START + SEGMENT;
 
   var audio = new Audio(SRC);

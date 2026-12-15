@@ -1,38 +1,25 @@
-# The language of love — 3D flower
+# Suraj Studio
 
-Clean source from [Argupta99/creative-code-reels](https://github.com/Argupta99/creative-code-reels)
-→ `love-words-flower/love-flower-standalone.html`.
+The root `index.html` is a YouTube-style, vertically scrolling project hub with numbered cards, thumbnails, and playable video previews. Add projects in `projects.js`; each card opens its own page while the root stays on the project list.
 
-A peony-rose made only of sentences meaning “I love you” in **117 languages**
-(~23,000 sentences). Bud → growing stem → layered bloom above a glossy black
-mirror, then free drag/zoom. React Three Fiber + GLSL; no images or 3D models.
-Original code: **Arpita Tech AI**. Fonts keep their SIL Open Font License.
+## The Language of Love
 
-## This build (`?v=7`)
+The flower project opens from the hub at `love-flower.html`. It keeps the source 3D flower, bud-to-bloom animation, reflections, and music. Its dashboard shows the sentence count, 117 languages, and the 10 characters in “I love you”. Choose a language and use **Previous** or **Next** to step through every sentence instance on the petals, center, sepals, stem, and leaves. **Zoom to Phrase** focuses the camera on that exact 3D position and shows its English meaning. Drag to rotate and scroll or pinch to zoom further.
 
-- `index.html` — upstream standalone with only two safe changes:
-  - `dpr:[1,2]` → `dpr:[1,1.5]` for smoother phones;
-  - boot indicator + two tiny scripts before `</body>`.
-- `flower.html` — **byte-for-byte pristine** upstream standalone. Open this if
-  you ever want the pure version with no audio/loader.
-- `audio-overlay.js` — starts automatically at **02:20.1** (“love you, love
-  you”), loops a 30-second segment in step with the growth timeline, and has a
-  bottom-left **🔊 Music ON / 🔇 Music OFF** switch + volume. If a mobile browser
-  blocks unmuted autoplay, the first tap restores sound from the same line.
-- `boot.js` — small “LANGUAGE OF LOVE / loading…” overlay that fades when the
-  canvas is ready; shows a clear message if WebGL is unavailable.
-- `assets/audio/angel.mp3` — supplied soundtrack.
+The soundtrack in `assets/audio/angel.mp3` matches the supplied MP3. It starts at 02:20.1 (“love you, love you”) and loops a 90-second section. Bengali's phrase is set to the English text “I love you”.
 
-## Controls
+## Code Sakura
 
-- 0–30 s: the reel-like sequence plays itself (bud → stem → bloom → mirror).
-- After it completes: **drag** to rotate, **scroll / pinch** to zoom, slow
-  auto-orbit continues.
-- **R** replays the animation.
-- Bottom-left switch turns the music off/on.
+Project 02 in the same hub is `code-sakura.html`, an interactive cherry-blossom tree that grows through its skeleton, wood, blossoms, and falling-petal stages. Drag to orbit, scroll or pinch to zoom, press **R** to replay, and **Space** to pause. **All Projects** returns to the hub.
 
-## Live
+## Project files
 
-- Main: https://sb1446571-web.github.io/language-of-love-3d/?v=7
-- Pure fallback: https://sb1446571-web.github.io/language-of-love-3d/flower.html
-- Short: https://sb1446571-web.github.io/
+- `index.html` — numbered project hub.
+- `projects.js` — project titles, summaries, thumbnails, video previews, categories, and page links.
+- `love-flower.html` — the high-detail 3D flower project.
+- `code-sakura.html` — interactive cherry-blossom tree project.
+- `language-explorer.js` — English language picker, phrase details, and zoom view.
+- `src/` — alternate Three.js flower renderer, animation, music, and pointer controls.
+- `data/languages.json` — 117 language entries.
+
+Serve this directory with any static web server and open its root page. WebGL and module support are required for the flower experience.
