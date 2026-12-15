@@ -18,7 +18,7 @@ window.PROJECTS = [
     order: 2,
     title: 'Code Sakura — 3D Cherry Blossom Tree',
     description: 'Explore a full twilight sakura grove with a moonlit sky, rolling grass, companion blossom trees, a stream, fireflies, music, and free orbit, pan, and zoom.',
-    href: 'code-sakura.html?v=2',
+    href: 'code-sakura.html?v=3',
     thumb: 'assets/thumbs/code-sakura.jpg',
     category: '3D',
     date: '2026-12-16',
