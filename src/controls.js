@@ -1,9 +1,10 @@
 // Camera / interaction controls: drag to rotate, wheel to zoom,
 // pinch to zoom, auto-rotate flag, reset camera.
 export class Controls {
-  constructor(container, scene, camera) {
+  constructor(container, scene, camera, defaultZ) {
     this.scene = scene;
     this.camera = camera;
+    this.defaultZ = defaultZ || 10;
     this.autoRotate = false;
     this._drag = false;
     this._lastX = 0;
@@ -67,6 +68,6 @@ export class Controls {
 
   reset() {
     this.scene.rotation.y = 0;
-    this.camera.position.set(0, 0, 10);
+    this.camera.position.set(0, 0, this.defaultZ);
   }
 }
