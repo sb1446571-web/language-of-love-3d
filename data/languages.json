@@ -1,0 +1,474 @@
+{
+  "source": "I Love You",
+  "total": 117,
+  "languages": [
+    {
+      "language": "English",
+      "translation": "I love you"
+    },
+    {
+      "language": "Afrikaans",
+      "translation": "Ek het jou lief"
+    },
+    {
+      "language": "Albanian",
+      "translation": "Të dua"
+    },
+    {
+      "language": "Amharic",
+      "translation": "እወድሃለሁ"
+    },
+    {
+      "language": "Arabic",
+      "translation": "أحبك (uh-hibbuk)"
+    },
+    {
+      "language": "Armenian",
+      "translation": "Ես քեզ սիրում եմ"
+    },
+    {
+      "language": "Azerbaijani",
+      "translation": "Mən səni sevirəm"
+    },
+    {
+      "language": "Akan",
+      "translation": "Me dɔ wo"
+    },
+    {
+      "language": "Basque",
+      "translation": "Maite zaitut"
+    },
+    {
+      "language": "Bengali",
+      "translation": "আমি তোমাকে ভালোবাসি"
+    },
+    {
+      "language": "Bambara",
+      "translation": "M'bi fe"
+    },
+    {
+      "language": "Belarusian",
+      "translation": "Я цябе кахаю"
+    },
+    {
+      "language": "Bosnian",
+      "translation": "Volim te"
+    },
+    {
+      "language": "Breton",
+      "translation": "Me az kar"
+    },
+    {
+      "language": "Bulgarian",
+      "translation": "Обичам те"
+    },
+    {
+      "language": "Burmese",
+      "translation": "ချစ်ပါတယ်"
+    },
+    {
+      "language": "Catalan",
+      "translation": "T'estimo"
+    },
+    {
+      "language": "Cherokee",
+      "translation": "ᏍᏆᏂᎨᎾᏗᏍᎬᎢ"
+    },
+    {
+      "language": "Chichewa",
+      "translation": "Ndimakukonda"
+    },
+    {
+      "language": "Cheyenne",
+      "translation": "Ne mohotatse"
+    },
+    {
+      "language": "Chinese (Mandarin)",
+      "translation": "我爱你"
+    },
+    {
+      "language": "Corsican",
+      "translation": "Ti tengu caru"
+    },
+    {
+      "language": "Cree",
+      "translation": "Kisakihitin"
+    },
+    {
+      "language": "Croatian",
+      "translation": "Volim te"
+    },
+    {
+      "language": "Czech",
+      "translation": "Miluji tě"
+    },
+    {
+      "language": "Danish",
+      "translation": "Jeg elsker dig"
+    },
+    {
+      "language": "Dutch",
+      "translation": "Ik hou van jou"
+    },
+    {
+      "language": "Esperanto",
+      "translation": "Mi amas vin"
+    },
+    {
+      "language": "Estonian",
+      "translation": "Ma armastan sind"
+    },
+    {
+      "language": "Filipino",
+      "translation": "Mahal kita"
+    },
+    {
+      "language": "Faroese",
+      "translation": "Eg elska tig"
+    },
+    {
+      "language": "Fijian",
+      "translation": "Au domoni iko"
+    },
+    {
+      "language": "Finnish",
+      "translation": "Rakastan sinua"
+    },
+    {
+      "language": "French",
+      "translation": "Je t'aime"
+    },
+    {
+      "language": "Galician",
+      "translation": "Quero ti"
+    },
+    {
+      "language": "Georgian",
+      "translation": "მიყვარხარ"
+    },
+    {
+      "language": "German",
+      "translation": "Ich liebe dich"
+    },
+    {
+      "language": "Greek",
+      "translation": "Σ' αγαπώ"
+    },
+    {
+      "language": "Gujarati",
+      "translation": "હું તને પ્રેમ કરું છું"
+    },
+    {
+      "language": "Haitian Creole",
+      "translation": "Mwen renmen ou"
+    },
+    {
+      "language": "Hausa",
+      "translation": "Ina son ku"
+    },
+    {
+      "language": "Hawaiian",
+      "translation": "Aloha wau ia 'oe"
+    },
+    {
+      "language": "Hebrew",
+      "translation": "אני אוהב אותך"
+    },
+    {
+      "language": "Hindi",
+      "translation": "मैं तुमसे प्यार करता हूँ"
+    },
+    {
+      "language": "Hungarian",
+      "translation": "Szeretlek"
+    },
+    {
+      "language": "Icelandic",
+      "translation": "Ég elska þig"
+    },
+    {
+      "language": "Igbo",
+      "translation": "A hụrụ m gị n'anya"
+    },
+    {
+      "language": "Indonesian",
+      "translation": "Aku cinta kamu"
+    },
+    {
+      "language": "Inuktitut",
+      "translation": "ᐊᓈᓇᖅᑕᐅᑦ"
+    },
+    {
+      "language": "Irish",
+      "translation": "Taim i' ngra leat"
+    },
+    {
+      "language": "Italian",
+      "translation": "Ti amo"
+    },
+    {
+      "language": "Japanese",
+      "translation": "愛してる"
+    },
+    {
+      "language": "Kazakh",
+      "translation": "Мен сені жақсы көремін"
+    },
+    {
+      "language": "Khmer",
+      "translation": "ខ្ញុំស្រលាញ់អ្នក"
+    },
+    {
+      "language": "Kikuyu",
+      "translation": "Ngwendete"
+    },
+    {
+      "language": "Korean",
+      "translation": "사랑해요"
+    },
+    {
+      "language": "Kurdish (Kurmanji)",
+      "translation": "Ez hej te dikim"
+    },
+    {
+      "language": "Lao",
+      "translation": "ຂ້ອຍຮັກເຈົ້າ"
+    },
+    {
+      "language": "Kinyarwanda",
+      "translation": "Ndagukunda"
+    },
+    {
+      "language": "Lakota",
+      "translation": "Techihhila"
+    },
+    {
+      "language": "Latin",
+      "translation": "Te amo"
+    },
+    {
+      "language": "Latvian",
+      "translation": "Es tevi miilu"
+    },
+    {
+      "language": "Lingala",
+      "translation": "Nalingi yo"
+    },
+    {
+      "language": "Lithuanian",
+      "translation": "Aš tave myliu"
+    },
+    {
+      "language": "Luxembourgish",
+      "translation": "Ech hun dech gaer"
+    },
+    {
+      "language": "Macedonian",
+      "translation": "Те сакам"
+    },
+    {
+      "language": "Malay",
+      "translation": "Saya cinta padamu"
+    },
+    {
+      "language": "Malayalam",
+      "translation": "Njan Ninne Premikunnu"
+    },
+    {
+      "language": "Maltese",
+      "translation": "Inħobbok"
+    },
+    {
+      "language": "Maori",
+      "translation": "Aroha au ki a koe"
+    },
+    {
+      "language": "Marathi",
+      "translation": "मी तुझ्यावर प्रेम करतो"
+    },
+    {
+      "language": "Mixtec",
+      "translation": "Na'á kunún ni"
+    },
+    {
+      "language": "Mongolian",
+      "translation": "Би чамд хайртай"
+    },
+    {
+      "language": "Nepali",
+      "translation": "म तिमीलाई माया गर्छु"
+    },
+    {
+      "language": "Nahuatl",
+      "translation": "Ni mitz tlazohtla"
+    },
+    {
+      "language": "Navajo",
+      "translation": "Ayóó anííníshní"
+    },
+    {
+      "language": "Ndebele",
+      "translation": "Niyakutanda"
+    },
+    {
+      "language": "Norwegian",
+      "translation": "Jeg elsker deg"
+    },
+    {
+      "language": "Pashto",
+      "translation": "زه تا سره مينه لرم"
+    },
+    {
+      "language": "Persian (Farsi)",
+      "translation": "دوسعت دارم"
+    },
+    {
+      "language": "Polish",
+      "translation": "Kocham cię"
+    },
+    {
+      "language": "Portuguese",
+      "translation": "Eu te amo"
+    },
+    {
+      "language": "Punjabi",
+      "translation": "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ"
+    },
+    {
+      "language": "Quechua",
+      "translation": "Kuyayki"
+    },
+    {
+      "language": "Romanian",
+      "translation": "Te iubesc"
+    },
+    {
+      "language": "Russian",
+      "translation": "Я тебя люблю"
+    },
+    {
+      "language": "Samoan",
+      "translation": "Ou te alofa ia te oe"
+    },
+    {
+      "language": "Scottish Gaelic",
+      "translation": "Tha gaol agam ort"
+    },
+    {
+      "language": "Serbian",
+      "translation": "Volim te"
+    },
+    {
+      "language": "Sesotho",
+      "translation": "Kea u rata"
+    },
+    {
+      "language": "Shona",
+      "translation": "Ndinokuda"
+    },
+    {
+      "language": "Sinhala",
+      "translation": "මම ඔයාට ආදරෙයි"
+    },
+    {
+      "language": "Slovak",
+      "translation": "Milujem ťa"
+    },
+    {
+      "language": "Slovenian",
+      "translation": "Ljubim te"
+    },
+    {
+      "language": "Somali",
+      "translation": "Waan ku jeclahay"
+    },
+    {
+      "language": "Spanish",
+      "translation": "Te amo"
+    },
+    {
+      "language": "Swahili",
+      "translation": "Ninapenda wewe"
+    },
+    {
+      "language": "Swazi",
+      "translation": "Ngiyakuthanda"
+    },
+    {
+      "language": "Swedish",
+      "translation": "Jag älskar dig"
+    },
+    {
+      "language": "Tamil",
+      "translation": "நான் உன்னை காதலிக்கிறேன்"
+    },
+    {
+      "language": "Telugu",
+      "translation": "నేను నిన్ను ప్రేమిస్తున్నాను"
+    },
+    {
+      "language": "Thai",
+      "translation": "ฉันรักคุณ"
+    },
+    {
+      "language": "Tibetan",
+      "translation": "ངསྤྱིརད་གི་ཡོད་རེད"
+    },
+    {
+      "language": "Tongan",
+      "translation": "Oku ou ofa atu"
+    },
+    {
+      "language": "Turkish",
+      "translation": "Seni seviyorum"
+    },
+    {
+      "language": "Ukrainian",
+      "translation": "Я тебе кохаю"
+    },
+    {
+      "language": "Urdu",
+      "translation": "میں تم سے محبت کرتا ہوں"
+    },
+    {
+      "language": "Uzbek",
+      "translation": "Men seni sevaman"
+    },
+    {
+      "language": "Vietnamese",
+      "translation": "Anh yêu em"
+    },
+    {
+      "language": "Welsh",
+      "translation": "Rwy'n dy garu di"
+    },
+    {
+      "language": "Wolof",
+      "translation": "Nopp naa la"
+    },
+    {
+      "language": "Xhosa",
+      "translation": "Ndiyakuthanda"
+    },
+    {
+      "language": "Yoruba",
+      "translation": "Mo nifẹ rẹ"
+    },
+    {
+      "language": "Twi",
+      "translation": "Me dɔ wo"
+    },
+    {
+      "language": "Tigrinya",
+      "translation": "ይፈትወኪ'የ (to a woman)"
+    },
+    {
+      "language": "Setswana",
+      "translation": "Ke a go rata"
+    },
+    {
+      "language": "Zulu",
+      "translation": "Ngiyakuthanda"
+    }
+  ]
+}
