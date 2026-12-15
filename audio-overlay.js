@@ -1,6 +1,6 @@
-// Soundtrack controller. Starts at 02:20.1 ("love you, love you").
-// Tries audible autoplay; if blocked (WhatsApp/Instagram/webview policy) falls back
-// to muted playback so timing matches, then unmutes on first tap/gesture.
+// Soundtrack controller (v13). Uses existing #btn-music/#vol/#hint controls.
+// Starts at 02:20.1 ("love you, love you"). Tries audible autoplay; if blocked,
+// falls back to muted playback so timing matches, then unmutes on first gesture.
 // Pauses when app/screen goes background.
 (function () {
   var SRC = 'assets/audio/angel.mp3';
@@ -21,22 +21,24 @@
   var mutedAutoplay = false;
   var wasPlayingBeforeHide = false;
 
-  var bar = document.createElement('div');
-  bar.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;display:flex;gap:8px;align-items:center;padding:6px 11px;border-radius:999px;background:rgba(8,2,12,.58);border:1px solid rgba(255,140,190,.45);color:#ffe6f0;font:12px system-ui,sans-serif;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);user-select:none;touch-action:none';
-  var sw = document.createElement('button');
-  sw.type = 'button';
-  sw.style.cssText = 'background:transparent;border:1px solid rgba(255,140,190,.55);color:#ffe6f0;border-radius:999px;padding:5px 11px;cursor:pointer;font:12px system-ui,sans-serif;min-width:96px;user-select:none';
-  var hint = document.createElement('span');
-  hint.style.cssText = 'font-size:11px;opacity:.92;display:none;white-space:nowrap;color:#ffd3e6';
-  hint.textContent = 'tap for sound';
-  var vol = document.createElement('input');
-  vol.type = 'range'; vol.min = '0'; vol.max = '1'; vol.step = '0.01'; vol.value = '0.9';
-  vol.style.cssText = 'width:74px;accent-color:#ff8ac2;touch-action:none';
+  var sw = document.getElementById('btn-music');
+  var hint = document.getElementById('hint');
+  var vol = document.getElementById('vol');
+  var bar = document.getElementById('grp-music');
+
+  // Fallback if panel not present
+  if (!sw) {
+    bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;display:flex;gap:8px;align-items:center;padding:6px 11px;border-radius:999px;background:rgba(8,2,12,.58);border:1px solid rgba(255,140,190,.45);color:#ffe6f0;font:12px system-ui,sans-serif';
+    sw = document.createElement('button'); sw.type='button';
+    hint = document.createElement('span'); hint.id='hint'; hint.textContent='tap for sound';
+    vol = document.createElement('input'); vol.type='range'; vol.min='0'; vol.max='1'; vol.step='0.01'; vol.value='0.9';
+    bar.appendChild(sw); bar.appendChild(hint); bar.appendChild(vol); document.body.appendChild(bar);
+  }
 
   function render() {
-    sw.textContent = wantedOn ? '🔊 Music ON' : '🔇 Music OFF';
-    sw.setAttribute('aria-pressed', wantedOn ? 'true' : 'false');
-    hint.style.display = (wantedOn && (pendingUnlock || mutedAutoplay)) ? 'inline' : 'none';
+    if (sw) { sw.textContent = wantedOn ? '🔊 Music ON' : '🔇 Music OFF'; sw.setAttribute('aria-pressed', wantedOn ? 'true' : 'false'); }
+    if (hint) { hint.style.display = (wantedOn && (pendingUnlock || mutedAutoplay)) ? 'inline' : 'none'; }
   }
   function inSegment() { return isFinite(audio.currentTime) && audio.currentTime >= START && audio.currentTime < END - 0.2; }
   function forceSeekStart() { try { audio.currentTime = START; } catch (err) {} }
@@ -104,11 +106,12 @@
 
   function stop(e) { e.stopPropagation(); }
   [sw, vol, hint, bar].forEach(function (el) {
+    if (!el) return;
     el.addEventListener('pointerdown', stop);
     el.addEventListener('touchstart', stop, { passive: true });
   });
-  sw.addEventListener('click', function (e) { stop(e); if (wantedOn) stopSound(); else startSoundByUser(); });
-  vol.addEventListener('input', function (e) { audio.volume = parseFloat(e.target.value); });
+  if (sw) sw.addEventListener('click', function (e) { stop(e); if (wantedOn) stopSound(); else startSoundByUser(); });
+  if (vol) vol.addEventListener('input', function (e) { audio.volume = parseFloat(e.target.value); });
 
   audio.addEventListener('timeupdate', function () {
     if (!wantedOn || !isFinite(audio.currentTime)) return;
@@ -124,7 +127,7 @@
   audio.addEventListener('pause', function () { actuallyPlaying = false; });
 
   function onFirstGesture(e) {
-    if (bar.contains && bar.contains(e.target)) return;
+    if (bar && bar.contains && bar.contains(e.target)) return;
     if (wantedOn && (pendingUnlock || mutedAutoplay)) unlockAndPlay();
   }
   window.addEventListener('pointerdown', onFirstGesture, { passive: true });
@@ -144,8 +147,6 @@
   window.addEventListener('blur', function () { if (document.hidden) pauseForBackground(); });
   window.addEventListener('pageshow', function () { if (!document.hidden && wantedOn && wasPlayingBeforeHide) resumeFromBackground(); });
 
-  bar.appendChild(sw); bar.appendChild(hint); bar.appendChild(vol);
-  document.body.appendChild(bar);
   render();
 
   function boot() {
