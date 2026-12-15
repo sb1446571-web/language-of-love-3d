@@ -14,7 +14,7 @@ window.PROJECTS = [
     order: 2,
     title: 'Code Sakura — Live 3D Tree',
     description: 'Watch the cherry blossom tree grow automatically with music. After the animation finishes, use touch to rotate, pan, and zoom around the live 3D tree.',
-    href: 'code-sakura.html?v=7',
+    href: 'code-sakura.html?v=8',
     thumb: 'assets/thumbs/code-sakura.jpg',
     category: '3D',
   }
