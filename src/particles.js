@@ -6,19 +6,29 @@ const TEXT_CACHE = new Map();
 
 export function createTextTexture(text) {
   if (TEXT_CACHE.has(text)) return TEXT_CACHE.get(text);
+  const FONT = 'bold 36px "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif';
+  // Measure with a throwaway canvas first: setting canvas.width/height below
+  // RESETS the 2d context, so the font must be set again AFTER resizing.
+  const measure = document.createElement('canvas').getContext('2d');
+  measure.font = FONT;
+  const w = Math.max(220, Math.ceil(measure.measureText(text).width) + 80);
   const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  ctx.font = '30px "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif';
-  const w = Math.max(160, Math.ceil(ctx.measureText(text).width) + 60);
   canvas.width = w;
-  canvas.height = 64;
+  canvas.height = 80;
+  const ctx = canvas.getContext('2d');
+  ctx.font = FONT;                 // set again after resize (critical)
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffffff';
   ctx.shadowColor = '#ffffff';
-  ctx.shadowBlur = 18;
-  ctx.fillText(text, w / 2, 32);
+  ctx.shadowBlur = 16;
+  ctx.fillStyle = '#ffffff';
+  // draw twice so the glyphs stay legible when the sprite is small
+  ctx.fillText(text, w / 2, 40);
+  ctx.fillText(text, w / 2, 40);
   const tex = new THREE.Texture(canvas);
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
   // r149 uses encoding; newer builds use colorSpace. Support both.
   if (THREE.SRGBColorSpace !== undefined && 'colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
   else if (THREE.sRGBEncoding !== undefined) tex.encoding = THREE.sRGBEncoding;
