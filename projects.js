@@ -28,9 +28,9 @@ window.PROJECTS = [
   },
   {
     order: 4,
-    title: 'Real Butterfly — A Garden Moment',
-    description: 'One beautiful moment in 3D: a monarch butterfly over a garden of 100+ flowers, with three friend butterflies in blue, yellow and pink, cherry trees, a pond, stepping stones and a rainbow. Tap the monarch to loop.',
-    href: 'butterfly-of-love.html?v=3',
+    title: 'Real Butterfly — Propose in the Garden',
+    description: 'A proposal moment in 3D: a monarch butterfly over 100+ flowers with three friend butterflies, cherry trees, a pond and a rainbow. Press Propose — the ring appears, and the No button keeps running away until you say yes.',
+    href: 'butterfly-of-love.html?v=4',
     thumb: 'assets/thumbs/butterfly-of-love.svg',
     category: '3D',
   }

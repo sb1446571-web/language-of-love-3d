@@ -28,6 +28,7 @@
   .detail-name{font-size:20px;font-weight:800;color:#ffb703}
   .detail-top button{border:0;border-radius:999px;padding:9px 16px;font:700 13px system-ui,sans-serif;cursor:pointer;color:#2a1600;background:linear-gradient(135deg,#ffd166,#ff8c1a);box-shadow:0 8px 20px rgba(255,160,40,.35);margin-left:auto}
   .detail-top button:active{transform:scale(.96)}
+  .detail-top button.propose-btn{margin-left:8px;background:linear-gradient(135deg,#ff5f9d,#e91e63);color:#fff}
   .detail-desc{font-size:13px;line-height:1.5;color:#d9f2df;margin-top:4px}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
   .stat{padding:8px 6px;border:1px solid #ffffff1f;border-radius:11px;background:#ffffff0a;text-align:center}
@@ -37,6 +38,37 @@
   #sound-controls{position:fixed;left:12px;bottom:14px;z-index:9}
   #sound-controls button{padding:8px 11px;border:1px solid #ffffff30;border-radius:999px;background:#0c1a10d9;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}
   #error{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;background:#0e1a12;color:#ffb3d1;font-size:15px;text-align:center;padding:24px}
+  /* ------- proposal moment ------- */
+  [hidden]{display:none!important}
+  #proposal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(40,8,30,.30);backdrop-filter:blur(3px)}
+  #proposal.open{display:flex}
+  .proposal-card{position:relative;width:min(480px,100%);max-height:94dvh;overflow:hidden;text-align:center;padding:24px 22px 22px;
+    border-radius:28px;background:linear-gradient(160deg,rgba(255,251,252,.97),rgba(255,228,240,.95));
+    border:2px solid rgba(255,255,255,.9);box-shadow:0 30px 80px rgba(120,20,70,.42);color:#7c1d4e}
+  .proposal-close{position:absolute;top:8px;right:12px;z-index:6;border:0;background:none;font-size:26px;line-height:1;color:#b02a68;cursor:pointer}
+  .ring-spark{position:absolute;font-size:20px;animation:twinkle 1.6s ease-in-out infinite;pointer-events:none}
+  @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.8) rotate(-8deg)}50%{opacity:1;transform:scale(1.2) rotate(8deg)}}
+  .ring-wrap{font-size:76px;line-height:1.15;animation:floaty 2.2s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+  .prop-title{font-size:29px;font-weight:800;color:#b02a68;margin-top:2px}
+  .prop-sub{font-size:15px;font-weight:650;margin-top:7px;color:#8f2460;line-height:1.5}
+  .prop-en{font-size:12.5px;color:#a34d7c;margin-top:3px;letter-spacing:.03em}
+  #plea{min-height:22px;font-size:13px;color:#d63384;font-weight:700;margin-top:10px}
+  .choices{position:relative;height:124px;margin-top:4px}
+  #yes-btn{position:absolute;left:50%;top:38px;transform:translateX(-115%);z-index:2;white-space:nowrap;
+    border:0;border-radius:999px;padding:14px 30px;font-size:17px;font-weight:800;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,#ff5f9d,#e91e63);box-shadow:0 12px 26px rgba(233,30,99,.4);
+    transition:transform .25s ease}
+  #no-btn{position:absolute;left:50%;top:38px;transform:translateX(15%);z-index:3;white-space:nowrap;
+    border:2px solid #f2a9c8;border-radius:999px;padding:12px 24px;font-size:15px;font-weight:700;color:#b02a68;background:#fff;cursor:pointer;
+    transition:left .18s ease,top .18s ease,transform .25s ease}
+  .yes-msg{font-size:32px;font-weight:800;color:#c2185b;margin-top:2px}
+  .yes-sub{font-size:15px;line-height:1.6;color:#8f2460;margin-top:8px}
+  #again-btn{margin-top:16px;border:0;border-radius:999px;padding:12px 24px;font-size:14px;font-weight:800;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,#ff5f9d,#e91e63);box-shadow:0 10px 22px rgba(233,30,99,.35)}
+  #celebration{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:25}
+  .confetti-piece{position:absolute;top:-44px;animation-name:fall;animation-timing-function:linear;animation-fill-mode:forwards}
+  @keyframes fall{to{transform:translateY(118vh) rotate(680deg)}}
   @media(max-width:560px){
     #hud .title{font-size:15px}#hint{display:none}
     #detail{padding:10px 12px 12px;bottom:10px}
@@ -44,6 +76,10 @@
     .detail-desc{font-size:12px}
     .stat strong{font-size:11px}.stat span{font-size:7.5px}
     #sound-controls{bottom:auto;top:52px}
+    .proposal-card{padding:20px 16px 18px}
+    .ring-wrap{font-size:62px}
+    .prop-title{font-size:24px}
+    .choices{height:118px}
   }
 </style>
 <script type="importmap">
@@ -56,20 +92,48 @@
 <canvas id="gl"></canvas>
 <div id="hud"><div class="title">REAL <span>BUTTERFLY</span></div><div class="sub">A MONARCH · FRIENDS · A GARDEN IN BLOOM</div></div>
 <a id="all-projects" href="./">All Projects</a>
-<div id="hint">tap the butterfly to make it loop · drag to orbit · pinch or scroll to zoom</div>
+<div id="hint">tap the butterfly to make it loop · press Propose for the big moment · drag to orbit</div>
 
 <section id="detail" aria-label="Butterfly facts">
   <div class="detail-top">
     <div class="detail-name">🦋 Monarch Butterfly</div>
     <button id="loop-btn" type="button">🔁 Do a Loop</button>
+    <button id="propose-open" class="propose-btn" type="button">💍 Propose</button>
   </div>
-  <p class="detail-desc">One beautiful moment in a garden in full bloom — a hundred flowers, cherry trees, a pond, a rainbow, and four butterflies dancing in the golden light. Tap the monarch to make it loop.</p>
+  <p class="detail-desc">One beautiful moment in a garden in full bloom — a hundred flowers, cherry trees, a pond, a rainbow, and four butterflies dancing in the golden light. When the moment feels right, press <b>Propose</b>. 💍</p>
   <div class="stats">
     <div class="stat"><strong>8–12 cm</strong><span>Wingspan</span></div>
     <div class="stat"><strong>2–6 weeks</strong><span>Lifespan</span></div>
     <div class="stat"><strong>4,800 km</strong><span>Migration</span></div>
   </div>
 </section>
+<div id="proposal" role="dialog" aria-modal="true" aria-label="A proposal">
+  <div class="proposal-card">
+    <button class="proposal-close" id="proposal-close" type="button" aria-label="Close proposal">×</button>
+    <span class="ring-spark" style="left:12%;top:56px">✨</span>
+    <span class="ring-spark" style="right:12%;top:84px;animation-delay:.7s">✨</span>
+    <span class="ring-spark" style="left:20%;top:150px;animation-delay:1.1s;font-size:15px">💗</span>
+    <div id="proposal-main">
+      <div class="ring-wrap">💍</div>
+      <div class="prop-title">তুমি কি আমার হবে?</div>
+      <p class="prop-sub">Tumi ki amar hobe? — amar jibon er sobcheye sundor muhurto hobe?</p>
+      <p class="prop-en">Will you be mine, forever?</p>
+      <div id="plea">Mon theke bolchi... 💗</div>
+      <div class="choices" id="choices">
+        <button id="yes-btn" type="button">হ্যাঁ ❤️</button>
+        <button id="no-btn" type="button">না</button>
+      </div>
+    </div>
+    <div id="proposal-yes" hidden>
+      <div class="ring-wrap">💍</div>
+      <div class="yes-msg">Yayyy! ❤️</div>
+      <p class="yes-sub">Forever starts now.<br>আজ থেকে তুমি আর আমি — একসাথে, সবসময়।</p>
+      <button id="again-btn" type="button">↺ Abar dekho</button>
+    </div>
+  </div>
+</div>
+<div id="celebration" aria-hidden="true"></div>
+
 <div id="sound-controls"><button id="music-toggle" type="button" aria-pressed="false">Play music</button></div>
 <audio id="butterfly-audio" src="assets/audio/sakura-theme.m4a" preload="none" loop playsinline></audio>
 <div id="error"></div>
@@ -570,6 +634,87 @@ function init(){
     spawnBurst(butterfly.position.clone());
   }
   document.getElementById('loop-btn').addEventListener('click',doLoop);
+
+  // -------------------------------------------------------- the proposal --
+  const proposalEl=document.getElementById('proposal');
+  const proposalMain=document.getElementById('proposal-main');
+  const proposalYes=document.getElementById('proposal-yes');
+  const choicesEl=document.getElementById('choices');
+  const yesBtn=document.getElementById('yes-btn'), noBtn=document.getElementById('no-btn');
+  const pleaEl=document.getElementById('plea');
+  const celebrationEl=document.getElementById('celebration');
+  const NO_TEXTS=['না','Are you sure?','Sotti? 🥺','Arekbar bhabo!','Last chance!','Please na bolo na 💔','Catch me if you can 😜'];
+  const PLEA_TEXTS=['Mon theke bolchi... 💗','Please? 🥺','Arekbar bhabo na...','Ami mon kharap korbo 😢','Valobasha niye moja na! 💔','Dekho, Yes button ta koto boro hoye geche!','Hya bolo na pleaseee ❤️'];
+  let dodgeCount=0;
+
+  function resetProposal(){
+    dodgeCount=0;
+    proposalMain.hidden=false; proposalYes.hidden=true;
+    celebrationEl.innerHTML='';
+    noBtn.textContent=NO_TEXTS[0];
+    noBtn.style.left='50%'; noBtn.style.top='38px';
+    noBtn.style.transform='translateX(15%) rotate(0deg) scale(1)';
+    yesBtn.style.transform='translateX(-115%) scale(1)';
+    pleaEl.textContent=PLEA_TEXTS[0];
+  }
+  function dodgeNo(){
+    dodgeCount++;
+    noBtn.textContent=NO_TEXTS[Math.min(dodgeCount,NO_TEXTS.length-1)];
+    pleaEl.textContent=PLEA_TEXTS[Math.min(dodgeCount,PLEA_TEXTS.length-1)];
+    const bw=noBtn.offsetWidth||90, bh=noBtn.offsetHeight||44;
+    const maxX=Math.max(4,choicesEl.clientWidth-bw-4), maxY=Math.max(4,choicesEl.clientHeight-bh-4);
+    noBtn.style.left=rand(4,maxX)+'px';
+    noBtn.style.top=rand(4,maxY)+'px';
+    const shrink=Math.max(.55,1-dodgeCount*.09);
+    noBtn.style.transform='rotate('+rand(-14,14).toFixed(1)+'deg) scale('+shrink.toFixed(2)+')';
+    const ys=Math.min(1.9,1+dodgeCount*.14);
+    yesBtn.style.transform='translateX(-115%) scale('+ys.toFixed(2)+')';
+  }
+  noBtn.addEventListener('mouseenter',dodgeNo);
+  noBtn.addEventListener('pointerdown',e=>{e.preventDefault(); dodgeNo();});
+  noBtn.addEventListener('click',e=>{e.preventDefault(); dodgeNo();});
+
+  function celebrate(){
+    proposalMain.hidden=true; proposalYes.hidden=false;
+    const pieces=['❤️','🌸','✨','💍','🦋','💗'];
+    for(let i=0;i<46;i++){
+      const s=document.createElement('span');
+      s.className='confetti-piece';
+      s.textContent=pieces[Math.floor(rand(pieces.length))];
+      s.style.left=rand(2,97)+'%';
+      s.style.fontSize=rand(16,34)+'px';
+      s.style.animationDuration=rand(2.6,4.8)+'s';
+      s.style.animationDelay=rand(0,.9)+'s';
+      celebrationEl.appendChild(s);
+    }
+    loopStarted=performance.now();
+    spawnBurst(butterfly.position.clone());
+    [butterfly,...minis.map(m=>m.grp)].forEach((obj,i)=>{
+      setTimeout(()=>spawnBurst(obj.position.clone()),260*(i+1));
+    });
+    // the Yes click is a user gesture, so the music can start right away
+    const musicBtn=document.getElementById('music-toggle');
+    if(audio.paused){
+      audio.play().then(()=>{
+        musicBtn.textContent='Mute music'; musicBtn.setAttribute('aria-pressed','true');
+      }).catch(()=>{});
+    }
+  }
+  yesBtn.addEventListener('click',celebrate);
+
+  function closeProposal(){
+    proposalEl.classList.remove('open');
+    celebrationEl.innerHTML='';
+  }
+  document.getElementById('propose-open').addEventListener('click',()=>{
+    resetProposal();
+    proposalEl.classList.add('open');
+    spawnBurst(butterfly.position.clone());
+  });
+  document.getElementById('proposal-close').addEventListener('click',closeProposal);
+  document.getElementById('again-btn').addEventListener('click',resetProposal);
+  proposalEl.addEventListener('click',e=>{ if(e.target===proposalEl) closeProposal(); });
+  addEventListener('keydown',e=>{ if(e.key==='Escape' && proposalEl.classList.contains('open')) closeProposal(); });
 
   // tap the butterfly itself -> loop + sparkles (tap, not drag)
   const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
