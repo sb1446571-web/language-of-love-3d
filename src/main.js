@@ -1,0 +1,136 @@
+import { ParticleField } from './particles.js';
+import { Flower } from './flower.js';
+import { Animation } from './animation.js';
+import { AudioController } from './audio.js';
+import { Controls } from './controls.js';
+import { detectQuality, getTargetCount, computeCounts } from './performance.js';
+
+const container = document.getElementById('scene-container');
+const btnBloom = document.getElementById('btn-bloom');
+const btnBud = document.getElementById('btn-bud');
+const btnAutorotate = document.getElementById('btn-autorotate');
+const btnReset = document.getElementById('btn-reset');
+const btnMusic = document.getElementById('btn-music');
+const btnMute = document.getElementById('btn-mute');
+const volumeInput = document.getElementById('volume');
+const btnFullscreen = document.getElementById('btn-fullscreen');
+const musicStatus = document.getElementById('music-status');
+
+function setMusicStatus(text) {
+  musicStatus.textContent = 'Music: ' + text;
+}
+
+async function init() {
+  // 1. Load language data (must contain exactly 117 entries)
+  const res = await fetch('data/languages.json');
+  const data = await res.json();
+  const languages = data.languages;
+  if (!Array.isArray(languages) || languages.length !== 117) {
+    throw new Error('data/languages.json must contain exactly 117 language entries');
+  }
+
+  // 2. Quality detection and particle counts
+  const level = detectQuality();
+  const total = getTargetCount(level);
+  const counts = computeCounts(total);
+
+  // 3. Renderer / scene / camera
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x05010a);
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.set(0, 0, 10);
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+  } catch (err) {
+    console.error('WebGL unavailable:', err);
+    const msg = document.createElement('div');
+    msg.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05010a;color:#fff;font-size:18px;z-index:10;';
+    msg.textContent = 'WebGL is not available in this browser. Please open the page in a desktop browser.';
+    document.body.appendChild(msg);
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  container.appendChild(renderer.domElement);
+
+  // 4. Flower (starts as a bud) + particle field (root group carries the breathing motion)
+  const flower = new Flower();
+  flower.setMode('bud');
+  const root = new THREE.Group();
+  const particleField = new ParticleField(root, languages, counts);
+  particleField.build();
+
+  // 5. Controls
+  const controls = new Controls(container, scene, camera);
+
+  // 6. Audio
+  const audio = new AudioController();
+  audio.init().then(() => {
+    // browsers may block the AudioContext until a user gesture
+    audio.resume();
+    if (audio.playing) {
+      setMusicStatus('playing');
+      btnMusic.textContent = 'Pause Music';
+    } else {
+      setMusicStatus('paused');
+      btnMusic.textContent = 'Play Music';
+    }
+  }).catch((err) => {
+    console.error('audio init failed:', err);
+    setMusicStatus('unavailable');
+    btnMusic.textContent = 'Play Music';
+  });
+
+  // first user interaction may unlock the AudioContext
+  window.addEventListener('pointerdown', () => {
+    if (audio._ctx && audio._ctx.state === 'suspended') {
+      audio.resume();
+    }
+  });
+
+  // 7. Animation loop
+  const getEnergy = () => audio.getEnergy();
+  const anim = new Animation(renderer, scene, camera, controls, flower, particleField, getEnergy, root);
+  anim.start();
+
+  // 8. UI wiring
+  btnBloom.addEventListener('click', () => flower.setMode('bloom'));
+  btnBud.addEventListener('click', () => flower.setMode('bud'));
+  btnAutorotate.addEventListener('click', () => {
+    controls.autoRotate = !controls.autoRotate;
+    btnAutorotate.textContent = 'Auto Rotate: ' + (controls.autoRotate ? 'ON' : 'OFF');
+  });
+  btnReset.addEventListener('click', () => controls.reset());
+  btnMusic.addEventListener('click', () => {
+    audio.toggle();
+    if (audio.playing) { setMusicStatus('playing'); btnMusic.textContent = 'Pause Music'; }
+    else { setMusicStatus('paused'); btnMusic.textContent = 'Play Music'; }
+  });
+  btnMute.addEventListener('click', () => {
+    audio.setMuted(!audio.muted);
+    btnMute.textContent = 'Mute: ' + (audio.muted ? 'ON' : 'OFF');
+  });
+  volumeInput.addEventListener('input', (e) => audio.setVolume(parseFloat(e.target.value)));
+  btnFullscreen.addEventListener('click', () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      document.documentElement.requestFullscreen();
+    }
+  });
+
+  // 9. Resize
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+}
+
+init().catch((err) => {
+  console.error('init failed:', err);
+  const msg = document.createElement('div');
+  msg.textContent = 'Failed to start: ' + err.message;
+  document.body.appendChild(msg);
+});
