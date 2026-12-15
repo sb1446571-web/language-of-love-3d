@@ -16,9 +16,9 @@ window.PROJECTS = [
   },
   {
     order: 2,
-    title: 'Code Sakura — Interactive 3D Forest',
-    description: 'Watch the cherry blossom tree grow automatically with music. When the animation finishes, explore the moonlit forest by touch: rotate, pan, and zoom freely.',
-    href: 'code-sakura.html?v=6',
+    title: 'Code Sakura — Live 3D Tree',
+    description: 'Watch the cherry blossom tree grow automatically with music. After the animation finishes, use touch to rotate, pan, and zoom around the live 3D tree.',
+    href: 'code-sakura.html?v=7',
     thumb: 'assets/thumbs/code-sakura.jpg',
     category: '3D',
     date: '2026-12-16',

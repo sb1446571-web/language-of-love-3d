@@ -10,7 +10,7 @@ The soundtrack in `assets/audio/angel.mp3` matches the supplied MP3. It starts a
 
 ## Code Sakura
 
-Project 02 in the same hub is `code-sakura.html`, a live interactive 3D cherry-blossom forest, not a prerecorded video. The tree grows automatically with the supplied reel soundtrack. After the 16-second animation finishes, the camera is released so visitors can use touch or mouse to rotate, pan, and zoom around the moonlit sky, grass, grove, stream, and tree. Music, replay, pause, timeline, camera presets, and full-screen controls remain available. **All Projects** returns to the hub.
+Project 02 in the same hub is `code-sakura.html`, the original live 3D cherry-blossom tree, not a prerecorded video. It grows automatically with the supplied reel soundtrack. After the 16-second animation finishes, visitors can use touch or mouse to rotate, pan, and zoom around the tree. A small Music button and Replay button remain available. **All Projects** returns to the hub.
 
 The Flower project lets visitors choose either the original 90-second Angel section or the 16-second supplied reel soundtrack from its music selector.
 
