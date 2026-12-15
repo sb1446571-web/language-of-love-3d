@@ -22,7 +22,7 @@ window.PROJECTS = [
     order: 3,
     title: 'Perfect Solar System — 8 Planets in 3D',
     description: 'A perfect little solar system: the glowing Sun, all 8 planets in order with their own colours, Saturn’s rings, Earth’s Moon, an asteroid belt and a comet. Tap any planet to fly to it and read its facts.',
-    href: 'solar-system.html?v=1',
+    href: 'solar-system.html?v=2',
     thumb: 'assets/thumbs/solar-system.svg',
     category: '3D',
   }

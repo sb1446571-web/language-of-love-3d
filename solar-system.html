@@ -40,8 +40,16 @@
   #hint{position:fixed;left:0;right:0;top:58px;z-index:8;text-align:center;font-size:11px;color:#8fa0c8;pointer-events:none}
   #error{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;background:#030612;color:#ffb3d1;font-size:15px;text-align:center;padding:24px}
   @media(max-width:560px){
-    #hud .title{font-size:16px}.stats{grid-template-columns:repeat(2,1fr)}
-    .speed{margin-left:0}.detail-name{font-size:18px}#hint{top:54px}
+    #hud .title{font-size:15px}
+    #hint{display:none}
+    #detail{padding:10px 12px 12px;bottom:10px}
+    .detail-name{font-size:17px;margin-top:7px}
+    .detail-desc{font-size:12px}
+    .stats{grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+    .stat{padding:6px 3px}.stat strong{font-size:11px}.stat span{font-size:7.5px}
+    .detail-extra{font-size:10.5px;margin-top:7px}
+    .speed{margin-left:0}.speed input{width:78px}
+    #picker{max-width:180px}
   }
 </style>
 <script type="importmap">
@@ -239,11 +247,24 @@ function init(){
   const scene=new THREE.Scene(); scene.background=new THREE.Color(0x030612);
   const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,1200);
   camera.position.set(0,72,150);                       // fly-in start
-  const HOME=new THREE.Vector3(0,36,88);
+  // Fit the WHOLE system (Neptune's orbit + margin = 70 units wide) into
+  // the screen at any aspect — portrait phones get a wider FOV and a
+  // farther camera, otherwise outer planets fall off the edges.
+  function fittedHome(){
+    const aspect=innerWidth/innerHeight;
+    camera.fov=aspect<0.8?70:55;
+    camera.aspect=aspect; camera.updateProjectionMatrix();
+    const tV=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+    const needW=70/(tV*aspect);
+    const needH=30/tV;
+    const dist=clamp(Math.max(needW,needH,92),92,240);
+    return new THREE.Vector3(0,.4,1).normalize().multiplyScalar(dist);
+  }
+  let HOME=fittedHome();
 
   const controls=new OrbitControls(camera,renderer.domElement);
   controls.enableDamping=true; controls.dampingFactor=.06;
-  controls.enablePan=false; controls.minDistance=6; controls.maxDistance=260;
+  controls.enablePan=false; controls.minDistance=6; controls.maxDistance=340;
   controls.autoRotate=true; controls.autoRotateSpeed=.45;
 
   scene.add(new THREE.AmbientLight(0x8899bb,.32));
@@ -540,7 +561,11 @@ function init(){
   tick();
 
   addEventListener('resize',()=>{
-    camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+    HOME=fittedHome();                    // refit whole system to new shape
+    if(!focusedMesh && !camTween){
+      controls.target.set(0,0,0);
+      camera.position.copy(HOME);
+    }
     renderer.setSize(innerWidth,innerHeight);
   });
 }
