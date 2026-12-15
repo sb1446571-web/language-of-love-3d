@@ -6,7 +6,7 @@ window.PROJECTS = [
     order: 1,
     title: 'The Language of Love — 3D Flower',
     description: 'A cinematic 3D flower made from “I love you” in 117 languages. After it blooms, freely orbit 360°, pan, and zoom into every area.',
-    href: 'love-flower.html?v=17',
+    href: 'love-flower.html?v=18',
     thumb: 'assets/thumbs/the-language-of-love.jpg',
     category: '3D',
   },
