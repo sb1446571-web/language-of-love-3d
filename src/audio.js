@@ -44,14 +44,8 @@ export class AudioController {
     this._data = data;
     this._source = source;
     this._ready = true;
-
-    // Let the file buffer a little; do NOT try to auto-play (browsers block it).
-    await new Promise((resolve) => {
-      if (el.readyState >= 2) return resolve();
-      el.addEventListener('canplay', resolve, { once: true });
-      el.addEventListener('error', resolve, { once: true });
-      setTimeout(resolve, 1500);
-    });
+    // Do not auto-play here: mobile browsers require a user gesture.
+    // The first tap anywhere calls play().
   }
 
   async resume() {
