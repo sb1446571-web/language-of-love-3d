@@ -54,7 +54,7 @@
 </head>
 <body>
 <canvas id="gl"></canvas>
-<div id="hud"><div class="title">REAL <span>BUTTERFLY</span></div><div class="sub">A MONARCH · FRIENDS · A GARDEN IN BLOOM</div></div>
+<div id="hud"><div class="title">REAL <span>BUTTERFLY</span></div><div class="sub">A MONARCH · A GARDEN · A BLACK HOLE IN THE SKY</div></div>
 <a id="all-projects" href="./">All Projects</a>
 <div id="hint">tap the butterfly to make it loop · drag to orbit · pinch or scroll to zoom</div>
 
@@ -63,7 +63,7 @@
     <div class="detail-name">🦋 Monarch Butterfly</div>
     <button id="loop-btn" type="button">🔁 Do a Loop</button>
   </div>
-  <p class="detail-desc">One beautiful moment in a garden in full bloom — a hundred flowers, cherry trees, a pond, a rainbow, and four butterflies dancing in the golden light. Tap the monarch to make it loop.</p>
+  <p class="detail-desc">One beautiful moment in a garden in full bloom — a hundred flowers, cherry trees, a pond, a rainbow, four butterflies in the golden light... and a realistic black hole hanging in the sky, its glowing disk pulling a stream of petals in. Tap the monarch to make it loop.</p>
   <div class="stats">
     <div class="stat"><strong>8–12 cm</strong><span>Wingspan</span></div>
     <div class="stat"><strong>2–6 weeks</strong><span>Lifespan</span></div>
@@ -421,8 +421,164 @@ function init(){
   [0xff5f6d,0xff9e45,0xffe45e,0x7ee081,0x5eb1ff,0xb18cff].forEach((c,i)=>{
     const band=new THREE.Mesh(new THREE.TorusGeometry(58+i*1.15,.55,8,90,Math.PI),
       new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.32,fog:false}));
-    band.position.set(0,-4,-56); scene.add(band);
+    band.position.set(0,-4,-84); scene.add(band);
   });
+
+  // ---------------------------------------------------- realistic black hole --
+  // A Schwarzschild-style black hole hanging in the garden sky: pitch-black
+  // shadow, a thin glowing photon ring, lensed arcs above/below the shadow,
+  // a tilted accretion disk whose inner edge orbits faster (differential
+  // rotation) and glows white-hot, faint relativistic jets, plus a stream
+  // of garden petals spiralling in from the flowers below.
+  const bhCenter=new THREE.Group();
+  bhCenter.position.set(-10,12,-58);   // low on the horizon, in frame on phones too
+  bhCenter.scale.setScalar(1.25);
+  scene.add(bhCenter);
+  const diskGroup=new THREE.Group();
+  diskGroup.rotation.set(.62,0,-.32);          // tilted disk axis
+  bhCenter.add(diskGroup);
+
+  const horizon=new THREE.Mesh(new THREE.SphereGeometry(2.9,40,28),
+    new THREE.MeshBasicMaterial({color:0x000000,fog:false}));
+  bhCenter.add(horizon);
+
+  const bhGlowMat=new THREE.SpriteMaterial({
+    map:glowTexture('rgba(255,190,110,.9)','rgba(255,120,40,.32)'),
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.5,fog:false});
+  const bhGlow=new THREE.Sprite(bhGlowMat);
+  bhGlow.scale.set(26,26,1); bhCenter.add(bhGlow);
+
+  // photon ring + gravitationally lensed arcs — billboarded, so the ring
+  // always circles the shadow exactly as seen (the shadow is round)
+  const photonGroup=new THREE.Group(); bhCenter.add(photonGroup);
+  const photonRing=new THREE.Mesh(new THREE.TorusGeometry(3.55,.1,10,90),
+    new THREE.MeshBasicMaterial({color:0xffe3b0,transparent:true,opacity:.95,fog:false}));
+  photonGroup.add(photonRing);
+  const photonHalo=new THREE.Mesh(new THREE.TorusGeometry(4.15,.3,10,90),
+    new THREE.MeshBasicMaterial({color:0xffb35c,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
+  photonGroup.add(photonHalo);
+  const lensMats=[];
+  [[Math.PI/2-.93],[ -Math.PI/2-.93]].forEach(([rz])=>{
+    const m=new THREE.MeshBasicMaterial({color:0xffa14d,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+    lensMats.push(m);
+    const arc=new THREE.Mesh(new THREE.TorusGeometry(4.95,.5,8,48,1.86),m);
+    arc.rotation.z=rz; photonGroup.add(arc);
+  });
+
+  // accretion disk surface: streaky canvas texture on a flat ring
+  const diskTex=canvasTexture(1024,1024,(g)=>{
+    g.clearRect(0,0,1024,1024);
+    const rnd=seeded(99);
+    for(let i=0;i<1000;i++){
+      const r=182+Math.pow(rnd(),.72)*322;
+      const a0=rnd()*Math.PI*2, sweep=.12+rnd()*1.1;
+      const f=(r-182)/322;
+      const cr=f<.18?255:255, cg=f<.18?242:f<.5?190-f*120:90, cb=f<.18?205:f<.5?110-f*140:40;
+      g.strokeStyle=`rgba(${cr|0},${Math.max(30,cg)|0},${Math.max(10,cb)|0},${(.12+rnd()*.5).toFixed(2)})`;
+      g.lineWidth=1+rnd()*4.5;
+      g.beginPath(); g.arc(512,512,r,a0,a0+sweep); g.stroke();
+    }
+    g.strokeStyle='rgba(255,244,205,.95)'; g.lineWidth=9;
+    g.beginPath(); g.arc(512,512,186,0,7); g.stroke();
+  });
+  const diskGeo=new THREE.RingGeometry(4.4,12.5,128,1);
+  diskGeo.rotateX(-Math.PI/2);
+  const diskMesh=new THREE.Mesh(diskGeo,new THREE.MeshBasicMaterial({
+    map:diskTex,transparent:true,side:THREE.DoubleSide,depthWrite:false,fog:false}));
+  diskGroup.add(diskMesh);
+
+  // faint relativistic jets along the disk axis
+  const jetMat=new THREE.MeshBasicMaterial({color:0x9be7ff,transparent:true,opacity:.15,
+    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
+  const jetGeo=new THREE.CylinderGeometry(.1,.6,17,12,1,true);
+  const jetUp=new THREE.Mesh(jetGeo,jetMat); jetUp.position.y=10.5; diskGroup.add(jetUp);
+  const jetDn=new THREE.Mesh(jetGeo,jetMat); jetDn.rotation.z=Math.PI; jetDn.position.y=-10.5; diskGroup.add(jetDn);
+
+  // infalling matter: points orbiting differentially (inner = faster)
+  const BH_N=650, bhPos=new Float32Array(BH_N*3), bhCol=new Float32Array(BH_N*3), bhData=[];
+  for(let i=0;i<BH_N;i++){
+    bhData.push({r:rand(4.7,12.3),a:rand(Math.PI*2),y:rand(-.55,.55),m:rand(.7,1.3)});
+  }
+  const bhGeo=new THREE.BufferGeometry();
+  bhGeo.setAttribute('position',new THREE.BufferAttribute(bhPos,3));
+  bhGeo.setAttribute('color',new THREE.BufferAttribute(bhCol,3));
+  const bhPoints=new THREE.Points(bhGeo,new THREE.PointsMaterial({
+    size:.5,map:glowTexture('rgba(255,255,255,1)','rgba(255,190,110,.45)'),
+    vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+  bhPoints.frustumCulled=false;
+  diskGroup.add(bhPoints);
+  function bhColor(r,out,idx){
+    const f=clamp((r-4.4)/8.1,0,1);
+    if(f<.45){ const k=f/.45; out[idx]=1; out[idx+1]=.95-.35*k; out[idx+2]=.8-.62*k; }
+    else{ const k=(f-.45)/.55; out[idx]=1-.45*k; out[idx+1]=.6-.45*k; out[idx+2]=.18-.1*k; }
+  }
+  function updateBlackHole(dt){
+    diskMesh.rotation.y+=dt*.12;
+    for(let i=0;i<BH_N;i++){
+      const p=bhData[i];
+      p.a+=dt*(10/Math.pow(p.r,1.5))*p.m;
+      p.r-=dt*(.3+2.4/p.r)*p.m*.35;
+      if(p.r<4.6){ p.r=rand(10.6,12.3); p.a=rand(Math.PI*2); }
+      const thick=.45+.55*clamp((p.r-4.4)/8.1,0,1);
+      bhPos[i*3]=Math.cos(p.a)*p.r;
+      bhPos[i*3+1]=p.y*thick;
+      bhPos[i*3+2]=Math.sin(p.a)*p.r;
+      bhColor(p.r,bhCol,i*3);
+    }
+    bhGeo.attributes.position.needsUpdate=true;
+    bhGeo.attributes.color.needsUpdate=true;
+  }
+
+  // petal stream: garden petals spiral up and into the disk
+  const STREAM_N=130, streamPos=new Float32Array(STREAM_N*3), streamData=[];
+  bhCenter.updateMatrixWorld(true);
+  function streamReset(p,randomProgress){
+    p.start.set(rand(-16,18),rand(-3.4,2.5),rand(-16,16));
+    if(Math.hypot(p.start.x,p.start.z)<5) p.start.x+=7;
+    const th=rand(Math.PI*2), rr=rand(8,12);
+    p.end.copy(diskGroup.localToWorld(new THREE.Vector3(Math.cos(th)*rr,rand(-.5,.5),Math.sin(th)*rr)));
+    p.ctrl.copy(p.start).add(p.end).multiplyScalar(.5);
+    p.ctrl.y+=rand(4,9);
+    p.axis.copy(p.end).sub(p.start).normalize();
+    p.perp.crossVectors(p.axis,new THREE.Vector3(0,1,0));
+    if(p.perp.lengthSq()<.01) p.perp.set(1,0,0); p.perp.normalize();
+    p.perp2.crossVectors(p.axis,p.perp).normalize();
+    p.prog=randomProgress?rand():0;
+    p.speed=rand(.025,.07); p.phase=rand(Math.PI*2); p.turns=rand(1.5,3)*Math.PI*2;
+  }
+  for(let i=0;i<STREAM_N;i++){
+    const p={start:new THREE.Vector3(),end:new THREE.Vector3(),ctrl:new THREE.Vector3(),
+      axis:new THREE.Vector3(),perp:new THREE.Vector3(),perp2:new THREE.Vector3(),
+      prog:0,speed:.04,phase:0,turns:10};
+    streamReset(p,true);
+    streamData.push(p);
+  }
+  const streamGeo=new THREE.BufferGeometry();
+  streamGeo.setAttribute('position',new THREE.BufferAttribute(streamPos,3));
+  const streamPoints=new THREE.Points(streamGeo,new THREE.PointsMaterial({
+    size:.42,color:0xffb7d5,map:glowTexture('rgba(255,255,255,1)','rgba(255,150,200,.4)'),
+    transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+  streamPoints.frustumCulled=false;
+  scene.add(streamPoints);
+  const _sv=new THREE.Vector3();
+  function updateStream(dt){
+    for(let i=0;i<STREAM_N;i++){
+      const p=streamData[i];
+      p.prog+=dt*p.speed;
+      if(p.prog>=1){ streamReset(p,false); }
+      const u=p.prog, iu=1-u;
+      _sv.set(0,0,0)
+        .addScaledVector(p.start,iu*iu)
+        .addScaledVector(p.ctrl,2*iu*u)
+        .addScaledVector(p.end,u*u);
+      const amp=(.35+u*2.4)*Math.sin(Math.min(1,u*1.15)*Math.PI*.5)+.1;
+      const swirl=p.phase+u*p.turns;
+      _sv.addScaledVector(p.perp,Math.cos(swirl)*amp)
+        .addScaledVector(p.perp2,Math.sin(swirl)*amp);
+      streamPos[i*3]=_sv.x; streamPos[i*3+1]=_sv.y; streamPos[i*3+2]=_sv.z;
+    }
+    streamGeo.attributes.position.needsUpdate=true;
+  }
 
   // drifting pollen sparkles in the air
   const pollenN=240, pollenPos=new Float32Array(pollenN*3);
@@ -657,6 +813,13 @@ function init(){
       mn.grp.rotation.x=-Math.atan2(mn.p2.y-mn.p1.y,Math.hypot(mn.p2.x-mn.p1.x,mn.p2.z-mn.p1.z))*.5;
       mn.grp.rotation.z=Math.sin(t*.5+mn.flapPhase*.03)*.3;
     }
+
+    // black hole: disk matter falls in, petals stream in, ring faces camera
+    updateBlackHole(dt);
+    updateStream(dt);
+    photonGroup.lookAt(camera.position);
+    bhGlowMat.opacity=.42+.14*Math.sin(t*1.3);
+    lensMats.forEach((m,i)=>{ m.opacity=.4+.18*Math.sin(t*1.7+i*2); });
 
     // pollen drifts upward and wraps
     for(let i=0;i<pollenN;i++){
